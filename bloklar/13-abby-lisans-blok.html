@@ -506,15 +506,17 @@ var FORM = (function(){
 <body>
 <!--BASLIK:ABBY CRM Solution · Lisans sözleşmesi-->
 <style>
-  .lz{max-width:860px}.lz h1{font-size:clamp(28px,3.4vw,40px);color:#fff;margin:6px 0 6px}
+  .lz{max-width:1180px}.lz h1{font-size:clamp(28px,3.4vw,40px);color:#fff;margin:6px 0 6px}
   .lz .tarih{color:var(--soluk);font-size:14px;margin-bottom:26px}
   .lz h2{font-size:19px;color:#fff;margin:26px 0 8px}.lz p,.lz li{color:var(--metin);line-height:1.7;font-size:15px}
   .lz ol{padding-left:22px;display:grid;gap:6px}.lz .kutu{padding:16px 18px;border-radius:12px;border:1px dashed rgba(255,255,255,.22);color:var(--soluk);font-size:14px;line-height:1.6;margin-top:28px}
+  @media(min-width:1000px){.lz-govde{column-count:2;column-gap:52px}.lz-govde h2{break-after:avoid}.lz-govde h2:first-child{margin-top:0}.lz-govde ol,.lz-govde p{break-inside:avoid-column}}
 </style>
 <main class="sar lz">
   <span class="etiket">ABBY CRM Solution</span>
   <h1>Lisans ve Hizmet Sözleşmesi</h1>
   <div class="tarih">Sürüm 1.0 · Yürürlük: 11 Aralık 2026</div>
+  <div class="lz-govde">
 
   <h2>1. Taraflar</h2>
   <p>Bu sözleşme, Çekirdek Dijital (Erdem Çelik, şahıs işletmesi; iletişim ve vergi bilgileri sitedeki İletişim ve Ödeme Şartları sayfalarında yer alır; bundan sonra "Çekirdek Dijital") ile ABBY CRM Solution lisansını satın alan gerçek veya tüzel kişi (bundan sonra "Müşteri") arasında, siparişin onaylandığı ya da teklifin kabul edildiği tarihte kurulur.</p>
@@ -578,6 +580,7 @@ var FORM = (function(){
   <h2>13. Yürürlük</h2>
   <p>Müşteri, siparişi onaylayarak veya teklifi kabul ederek bu sözleşmeyi okuduğunu ve kabul ettiğini beyan eder. Çekirdek Dijital sözleşmeyi güncelleyebilir; güncellemeler yeni dönem başında geçerli olur ve Müşteri'ye e-postayla bildirilir.</p>
 
+  </div>
   <div class="kutu">Sorularınız için sitedeki İletişim sayfasından veya WhatsApp hattından bize ulaşabilirsiniz.</div>
 </main>
 <script>CD.baslat();</script>
