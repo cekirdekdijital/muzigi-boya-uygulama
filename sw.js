@@ -1,7 +1,7 @@
 /* Müziği Boya v7 · Çevrimdışı çalışma ve otomatik güncelleme
  * Yeni sürüm yayınlarken yalnız SURUM değerini artırın. */
-const SURUM = 'mb-7.0.0';
-const KABUK = ['./', 'index.html', 'lisans.js', 'manifest.webmanifest', 'simge/simge-192.png', 'simge/simge-512.png', 'simge/simge-512-maskable.png'];
+const SURUM = 'mb-7.0.1';
+const KABUK = ['./', 'index.html', 'lisans.js', 'manifest.webmanifest', 'simge/simge-192.png', 'simge/simge-512.png', 'simge/simge-512-maskable.png', 'simge/logo-128.png'];
 const SES_DEPOSU = 'mb-sesler-v1'; // enstrüman sesleri: sürümden bağımsız, bir kez iner
 
 self.addEventListener('install', e => {

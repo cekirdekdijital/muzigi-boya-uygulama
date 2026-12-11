@@ -20,8 +20,7 @@
   html,body{margin:0;height:100%}
   body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--navy);display:flex;flex-direction:column;min-height:100vh}
   header{display:flex;align-items:center;gap:14px;padding:12px 22px;background:var(--navy);color:#fff}
-  .logo{display:flex;gap:3px}
-  .logo i{width:10px;height:26px;border-radius:5px;display:block}
+  .logo{width:40px;height:40px;border-radius:10px;display:block;background:#fff;flex:0 0 40px}
   header h1{font-size:20px;margin:0;letter-spacing:.3px}
   header h1 sup{font-size:11px;background:var(--coral);padding:2px 6px;border-radius:6px;margin-left:6px;vertical-align:4px}
   header small{opacity:.7;font-size:12.5px}
@@ -198,7 +197,7 @@
 </head>
 <body>
 <header>
-  <div class="logo"><i style="background:#E76F51"></i><i style="background:#F4A261"></i><i style="background:#2A9D8F"></i><i style="background:#1F7A8C"></i><i style="background:#8E5A9B"></i></div>
+  <img class="logo" src="simge/logo-128.png" alt="Müziği Boya" width="40" height="40">
   <div>
     <h1>Müziği Boya<sup>v7</sup></h1>
     <small>Fırça &amp; Piksel · Resimdeki renkleri melodiye ve ritme dönüştür</small>
@@ -1159,13 +1158,14 @@ function drawProfileBadge(g,xRight,yTop,h,onDark){
   if(p.sub){ g.font="500 12.5px system-ui,sans-serif"; g.fillStyle=onDark?"rgba(255,255,255,.75)":"#6A7580"; g.fillText(p.sub,x,yTop+h*0.72); }
   g.restore(); return true;
 }
+const MB_LOGO=new Image(); MB_LOGO.src="simge/logo-128.png";
 function drawComposite(g,pos,now){
   const Wc=1280,Hc=720, compose=G.view==="compose";
   g.fillStyle="#F6F1EA"; g.fillRect(0,0,Wc,Hc); g.fillStyle="#22313F"; g.fillRect(0,0,Wc,72);
-  ["#E76F51","#F4A261","#2A9D8F","#1F7A8C","#8E5A9B"].forEach((c,i)=>{ g.fillStyle=c; rr(g,24+i*13,23,9,26,4.5); g.fill(); });
-  g.fillStyle="#fff"; g.font="800 24px system-ui,sans-serif"; g.textAlign="left"; g.textBaseline="middle"; g.fillText("Müziği Boya",104,27);
+  if(MB_LOGO.complete&&MB_LOGO.naturalWidth){ g.save(); rr(g,24,12,48,48,11); g.clip(); g.drawImage(MB_LOGO,24,12,48,48); g.restore(); }
+  g.fillStyle="#fff"; g.font="800 24px system-ui,sans-serif"; g.textAlign="left"; g.textBaseline="middle"; g.fillText("Müziği Boya",86,27);
   g.font="500 14px system-ui,sans-serif"; g.fillStyle="rgba(255,255,255,.8)";
-  g.fillText(compose?`Beste: ${G.song||"Adsız beste"}`:(cur().title?`Eser: ${cur().title}`:"Fırça & Piksel"),104,51);
+  g.fillText(compose?`Beste: ${G.song||"Adsız beste"}`:(cur().title?`Eser: ${cur().title}`:"Fırça & Piksel"),86,51);
   if(!drawProfileBadge(g,Wc-24,12,48,true)){ g.font="500 13px system-ui,sans-serif"; g.fillStyle="rgba(255,255,255,.75)"; g.textAlign="right"; g.fillText(settingsLine(),Wc-24,36); }
   g.fillStyle="#fff"; rr(g,24,88,604,588,16); g.fill(); rr(g,652,88,604,588,16); g.fill();
   g.save(); rr(g,24,88,604,588,16); g.clip();
@@ -1224,9 +1224,9 @@ function exportMap(){
   const Wm=1600,Hm=1000, c=document.createElement("canvas"); c.width=Wm; c.height=Hm; const g=c.getContext("2d");
   const saveView=G.view; G.view="single";
   g.fillStyle="#F6F1EA"; g.fillRect(0,0,Wm,Hm);
-  g.fillStyle="#22313F"; g.font="800 34px system-ui,sans-serif"; g.textAlign="left"; g.textBaseline="alphabetic"; g.fillText(tr.title?`Nota Haritası · ${tr.title}`:"Müziği Boya · Nota Haritası",40,62);
+  g.fillStyle="#22313F"; g.font="800 34px system-ui,sans-serif"; g.textAlign="left"; g.textBaseline="alphabetic"; if(MB_LOGO.complete&&MB_LOGO.naturalWidth){ g.save(); rr(g,40,26,52,52,12); g.clip(); g.drawImage(MB_LOGO,40,26,52,52); g.restore(); } g.fillStyle="#22313F"; g.fillText(tr.title?`Nota Haritası · ${tr.title}`:"Müziği Boya · Nota Haritası",106,62);
   drawProfileBadge(g,1560,30,62,false); g.textAlign="left"; g.textBaseline="alphabetic";
-  g.font="500 16px system-ui,sans-serif"; g.fillStyle="#5A6570"; g.fillText(settingsLine(),40,92);
+  g.font="500 16px system-ui,sans-serif"; g.fillStyle="#5A6570"; g.fillText(settingsLine(),106,92);
   g.fillStyle="#fff"; rr(g,40,115,980,720,18); g.fill();
   drawImageView(g,{x:40,y:115,w:980,h:720},tr,-1,0,-1,{map:true,pad:20}); g.textAlign="left"; g.textBaseline="alphabetic";
   g.fillStyle="#fff"; rr(g,1045,115,515,720,18); g.fill();
