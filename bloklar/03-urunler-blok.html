@@ -421,7 +421,7 @@ var FORM = (function(){
     CD.ac(function(k){
       k.appendChild(CD.el("span", "etiket", s.etiket || m.etiket));
       k.appendChild(CD.el("h2", null, s.baslik || m.baslik));
-      k.appendChild(CD.el("p", "aciklama", m.aciklama));
+      k.appendChild(CD.el("p", "aciklama", s.aciklama ? CD.t(s.aciklama) : m.aciklama));
       var f = CD.el("form", "form"); f.noValidate = true;
       var program = alan(f, "program", s.alanAdi || m.program, "select", true, true, s.programlar, s.secili);
       var ogr = alan(f, "ogrenci", m.ogrenci, "text", false, false);
@@ -671,38 +671,41 @@ var MAGAZA = "/category/all-products";
 /* Mağazadaki Küçük Esnaf ürün sayfaları: [0] yalnız aktivasyon kodu, [1] kod + Bluetooth yazıcı */
 var MAGAZA_URUN = ["/r-n-sayfas/kucuk-esnaf-aktivasyon-kodu", "/r-n-sayfas/kucuk-esnaf-yazicili-paket"];
 var PLAY = "https://play.google.com/store/apps/details?id=com.cekirdekdijital.kucukesnaf";
-var SAYFA = { crm:"/crm-modulu", esnaf:"/kucuk-esnaf", boya:"/muzigi-boya" };
+var SAYFA = { crm:"/abby", esnaf:"/kucuk-esnaf", boya:"/muzigi-boya" };
 /* Müziği Boya: uygulama ve mağaza ürün sayfaları */
+/* ABBY: demo ve mağaza */
+var ABBY_DEMO = "https://abby-demo.cekirdekdijital.com";
+var ABBY_URUN = { baslangic:"/r-n-sayfas/abby-baslangic", profesyonel:"/r-n-sayfas/abby-profesyonel", hizmet:"/r-n-sayfas/abby-kurulum-ve-hizmetler" };
 var BOYA_UYG = "https://uygulama.cekirdekdijital.com";
 var BOYA_URUN = { egitmen:"/r-n-sayfas/muzigi-boya-egitmen-lisansi", kurum:"/r-n-sayfas/muzigi-boya-kurum-lisansi", etkinlik:"/r-n-sayfas/muzigi-boya-etkinlik-lisansi" };
 var URUNLER = {
   crm: { deger:"ABBY CRM Solution · Yurt Dışı Eğitim Danışmanlığı CRM Modülü", renk:"var(--neon)", logo:"data:image/webp;base64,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",
-    tr:{ ad:"ABBY CRM Solution", kisa:"ABBY CRM", kitle:"Yurt Dışı Eğitim Danışmanlığı CRM Modülü", durum:"Pilot",
-      slogan:"Aday, görüşme ve başvuru adımları tek akışta.",
-      ozet:"Aday kayıtlarını, görüşmeleri ve başvuru aşamalarını tek yerden takip etmek isteyen danışmanlık firmaları için. Her firmaya ayrı kurulur, firmanın web sitesine entegre çalışır.",
-      baslangic:"Yıllık 12.499 TL'den başlayan fiyatlarla", fiyatNot:"KDV dahil. Temel kurulum ve destek dahil; ek entegrasyonlar ayrıca tekliflendirilir.",
-      uc:["Aday profilleri ve görüşme takibi","Başvuru aşamalarını tek ekranda görme","Web formundan gelen kayıtları otomatik alma"],
+    tr:{ ad:"ABBY CRM Solution", kisa:"ABBY CRM", kitle:"Eğitim danışmanlığı firmaları için", durum:"",
+      slogan:"Başvurudan kesin kayda, tüm süreç tek ekranda.",
+      ozet:"Yurt dışı eğitim danışmanlıkları, dil okulları ve kurslar için Türkçe, KVKK'ya uygun aday ve başvuru yönetimi. Sitenizden gelen her başvuru panele düşer; veriniz kendi Google hesabınızda kalır.",
+      baslangic:"Yıllık 14.256 TL'den başlayan fiyatlarla", fiyatNot:"KDV dahil. Kurulum tek seferlik ve ayrıca ücretlendirilir.",
+      uc:["Hiçbir başvuru kaybolmaz: site formu panele doğrudan düşer","Aşamalar, evrak ve ödemeler aday kartında","Rakamlar ve raporlar anlık görünür"],
       sorun:"Aday bilgileri farklı dosyalara dağılıyor, görüşme notlarını bulmak zaman alıyor, form başvuruları elle yeniden giriliyor.",
-      cozum:"Aday, görüşme ve başvuru adımları firmanızın web sitesine entegre tek bir panelde toplanır.",
-      ozellikler:[["Aday profilleri","Aday bilgilerini tek yerde görüntüleyin."],["Görüşme takibi","Görüşme notları ve tarih geçmişi."],["Başvuru aşamaları","Adayın hangi adımda olduğunu tek bakışta görün."],
-                  ["Web formu aktarımı","Sitenizdeki formdan gelen adaylar panele düşer."],["E-posta ve WhatsApp","İletişim bağlantılarına tek tıkla ulaşın."],["Size özel kurulum","Her firmaya ayrı kurulur, sitenize entegre edilir."]],
-      planlanan:["Görev ve hatırlatmalar","Raporlama ve analiz","Çok kullanıcılı yetkilendirme"],
-      adimlar:["Ön görüşmede ihtiyacınızı ve aday hacminizi konuşuruz","Firmanıza özel kurulum ve web sitesi entegrasyonu yapılır","Ekibinize kullanım eğitimi ve destek verilir"],
-      teslim:"Her firmaya ayrı kurulur; kurulum ve yıllık lisans olarak sunulur. Ürün pilot aşamasındadır, ilk sürümde canlı demo yoktur.",
-      veri:"Aday verilerine erişim yetkileri, saklama süreleri ve tarafların veri koruma yükümlülükleri kurulum öncesinde sözleşmeyle netleştirilir." },
-    en:{ ad:"ABBY CRM Solution", kisa:"ABBY CRM", kitle:"Study Abroad Consultancy CRM Module", durum:"Pilot",
-      slogan:"Candidates, consultations and applications in one flow.",
-      ozet:"For consultancies that want to track candidate records, consultations and application steps in one place. Installed separately for each firm and integrated into its own website.",
-      baslangic:"From TRY 12,499 per year", fiyatNot:"VAT included. Basic setup and support included; extra integrations are quoted separately.",
-      uc:["Candidate profiles and consultation tracking","See every application stage on one screen","Web form entries arrive automatically"],
+      cozum:"Aday, başvuru aşamaları, evrak, ödemeler ve raporlar firmanıza özel tek bir panelde toplanır.",
+      ozellikler:[["Adaylar","Aday ve veli bilgileri, görüşme notları ve geçmiş tek kartta."],["Başvuru akışı","Hazır aşamalarla her adayın nerede olduğunu tek bakışta görün."],["Evrak","Aday başına Drive klasörü ve evrak listesi; eksikler görünür."],
+                  ["Ödemeler ve muhasebe","Ödeme ve taksit kaydı, muhasebe görünümü."],["Grup anlaşmaları","Okul ve kurumlarla anlaşmalı grup adaylarını ayrı takip edin."],["E-posta otomasyonu","Kendi adresinizden şablonlu e-postalar."],
+                  ["Raporlar","PDF, yazdırma ve Excel çıktısı; komisyon raporu."],["Yetkiler","4 rol, rol bazında izinler ve işlem kayıtları."]],
+      adimlar:["Ücretsiz demoyu deneyin veya demo görüşmesi isteyin","Paketinizi seçin; kurulum kendi Google hesabınızda yapılır","Ekibinize eğitim verilir, sitenizin formu panele bağlanır"],
+      teslim:"Her firmaya ayrı kurulur: veri, evrak ve e-postalar firmanın kendi Google hesabında durur. Kurulum ödeme onayından sonra 5 iş günü içinde tamamlanır.",
+      veri:"Firmanız veri sorumlusudur; Çekirdek Dijital yalnızca destek sırasında, izninizle ve kayıt altında erişir. Bu kurallar kurulum öncesinde lisans ve veri işleme sözleşmesiyle yazılı hâle getirilir." },
+    en:{ ad:"ABBY CRM Solution", kisa:"ABBY CRM", kitle:"For education consultancies", durum:"",
+      slogan:"From application to final enrolment, all on one screen.",
+      ozet:"Turkish-language, KVKK-compliant candidate and application management for study abroad consultancies, language schools and course providers. Every website application lands in the panel; your data stays in your own Google account.",
+      baslangic:"From TRY 14,256 per year", fiyatNot:"VAT included. Setup is a one-time fee charged separately.",
+      uc:["No application gets lost: website forms land straight in the panel","Stages, documents and payments on the candidate card","Figures and reports at a glance"],
       sorun:"Candidate details are scattered across files, consultation notes are hard to find and form entries are typed in again by hand.",
-      cozum:"Candidates, consultations and application steps come together in one panel integrated into your website.",
-      ozellikler:[["Candidate profiles","See candidate details in one place."],["Consultation tracking","Notes with dated history."],["Application stages","See where each candidate is at a glance."],
-                  ["Web form intake","Entries from your website form land in the panel."],["Email & WhatsApp","Reach contact channels in one click."],["Tailored setup","Installed for your firm and integrated into your site."]],
-      planlanan:["Tasks & reminders","Reporting & analytics","Multi-user permissions"],
-      adimlar:["We discuss your needs and candidate volume in a first call","We set it up for your firm and integrate it into your website","We train your team and keep supporting you"],
-      teslim:"Installed separately for each firm, offered as setup plus annual licence. The product is in pilot; there is no live demo in the first release.",
-      veri:"Access rights, retention periods and each party's data protection duties are agreed in a contract before setup." } },
+      cozum:"Candidates, application stages, documents, payments and reports come together in one panel set up for your firm.",
+      ozellikler:[["Candidates","Candidate and parent details, notes and history on one card."],["Application flow","Ready-made stages show where each candidate is at a glance."],["Documents","A Drive folder and checklist per candidate; gaps are visible."],
+                  ["Payments & accounting","Payments, instalments and an accounting view."],["Group agreements","Track group candidates from partner schools separately."],["Email automation","Template emails from your own address."],
+                  ["Reports","PDF, print and Excel output; commission report."],["Permissions","4 roles, role-based permissions and activity logs."]],
+      adimlar:["Try the free demo or request a demo call","Choose your plan; we set it up in your own Google account","We train your team and connect your website form"],
+      teslim:"Installed separately for each firm: data, documents and emails stay in the firm's own Google account. Setup is completed within 5 working days of payment.",
+      veri:"Your firm is the data controller; Çekirdek Dijital only accesses data during support, with your permission and on record. These rules are put in writing in the licence and data processing agreement before setup." } },
   esnaf: { deger:"Küçük Esnaf", renk:"#3d8bff", logo:"data:image/webp;base64,UklGRoIEAABXRUJQVlA4IHYEAABQIgCdASq0ALQAPm02lkekIyKhKBMpGIANiWVu4W8g/bwvrn4q8Nn2z6IewH5H3rvmA/gH+m6l//H9P/qAN5p8lXVc/I/9j7bf7L+PVkB/js43/Zt7u4z/Qv75xgdrr+WOuw/xn3AfIlnmVB/1tExHwEFjAN9fz1xM8PSXKDo2tTJct5FYqTt3CiUC8EwPPZethegYz5ip78CQMGcm6LUgT/7wpVsblP1mtIUoH8Psqt5PeDgZdZ6Snr5Y3feZLsexV8cFfvWUPndk0vWU1/8pUyaXD0uo1l30RrT0J7DqAZn8L93aCUMFsxbXF8tzPZPE69uNr0ZmYfqbREJZMV39rEaakLDnza0VZjCaCLGAb8nLi9HwEFjAN9YAAP78+pf/+hJ8EnwSKn//5Sol3d0AbutPKz5yf0DzmhleG3/lMxD9IX5e/ex0283weagWqATdC1NYQM8HvgI61mTMatV0VQ0qt/yQ+ZpY3f0vmYmnnFF7H9ubBf7Tv/jjP/6E2/92d5H48ksL5Dx71SbkzDFr/ibK/8mM/39ng/5ZfDwCAmpayO15gH+WwCilUFYidG02Mn0Cltg80SUBjEueKS0nvm9fOBxv+E6PmD1fXdIO6+JT9yH6fM3aT+4ILsYuOjvTIrvM2wuflw/0C3D9WbP5mv9pmFUrHGbIMZ//H5S/0sQA9Zl8LtvEfBSvAsdJ79ifAF/zZcUncTeA+fFPglOwVyJOdIbe8j+ujzJzQvJlNjax4KHpJb9b+T2al4Xd1TH28pJ3ra61ZmPr6YehLheMbrDoyraNt1QZ0puyI96L7hFDXBwxGwXj+TdWpvJWxa6r2/dpfsmCWLMd2ELXEh4p9FDeH67iPgPh93BUveczxJ7nacOUHxv8l27tkHApIIEEr6sdkIBupL5KRM8HbhF+EgNeXnS4U54Tk7Q73HzrZcB+jflawr7yPd0W8fKxj50rQXb/BJv766x/f4re54Jq90rT459ek99dTSPiIq7oG62v8El/GBMIQpawGSmC/8q5KW0LOOHMWk2tuktpZ9gpWmMXKyNKQ0klbd80aIS+SkGLQDZkp2cHqGxP/W5wayUMKUgebygJpvAN0KXYbKEP0nvesoPo+o+l3X4RHNkEup3gobfDWz8Tz6TfNID5y2bLe5XOS5nFJIJImadnQAyhrSmFTlka5zonezeOxtuwAkjs+E6NIFUBjFv0k/SXA+MsYQJoDR+Px8+ke+n77/CiioV2fmgpajaPbZtrrkFMOqvGqQVdSnDR5FukWXteMphNGUoUA5LGfNudRwA7mz8hI0ap7NLTM6ECQAK9DfG0Xj9Q636740LvTn5fAmx6Dxb1o8c10X5wg/MOwFYD5Mjvmy87lZRejGscl3wZrg1Q96iVjpJkMDicDwVTqcf53dYnMfjMnMxnzky5ikLVj+28+QFRbGc2j5umqvgwRjhTewhYSDPInCWyngfdyfnU2rRqAti9fSlWpOypG+CLdK6W/Kb7aXScF6QnbO6BN1VkAAAAAAAAAA==",
     tr:{ ad:"Küçük Esnaf", kisa:"Küçük Esnaf", kitle:"Küçük işletmeler için", durum:"",
       slogan:"Barkodu okut, satışı yap, fişi bas.",
@@ -766,11 +769,11 @@ var URUNLER = {
 };
 var Y = { tr:{ kimler:"Kimler için", sorunB:"Sorun", cozumB:"Çözüm", ozellik:"Özellikler", nasil:"Nasıl çalışır?", lisans:"Lisans ve teslim", bilgi:"Bilgi al",
                fiyat:"Detay ve fiyat bilgisi al", magaza:"Mağazadan satın al", play:"Google Play'de gör", urun:"Ürün", incele:"Ürünü incele", hizli:"Hızlı bakış",
-               teklif:"Teklif iste", demo:"Ücretsiz demoyu aç", paketlerB:"Lisansları gör", atolye:"Atölye sor", planlanan:"Planlanan", firma:"Firma adı", aday:"Yaklaşık aday sayısı (yıllık)", cihaz:"Cihaz sayısı",
+               teklif:"Teklif iste", demo:"Ücretsiz demoyu aç", paketlerB:"Lisansları gör", atolye:"Atölye sor", demoDene:"Canlı demoyu dene", demoGor:"Demo görüşmesi iste", planlanan:"Planlanan", firma:"Firma adı", aday:"Yaklaşık aday sayısı (yıllık)", cihaz:"Cihaz sayısı",
                kurumTur:"Kurum türü" },
           en:{ kimler:"Who it is for", sorunB:"Problem", cozumB:"Solution", ozellik:"Features", nasil:"How it works", lisans:"Licence & delivery", bilgi:"Request information",
                fiyat:"Get details & pricing", magaza:"Buy in store", play:"View on Google Play", urun:"Product", incele:"Explore product", hizli:"Quick view",
-               teklif:"Request a quote", demo:"Open free demo", paketlerB:"See licences", atolye:"Ask about workshops", planlanan:"Planned", firma:"Company name", aday:"Approx. candidates per year", cihaz:"Number of devices",
+               teklif:"Request a quote", demo:"Open free demo", paketlerB:"See licences", atolye:"Ask about workshops", demoDene:"Try the live demo", demoGor:"Request a demo call", planlanan:"Planned", firma:"Company name", aday:"Approx. candidates per year", cihaz:"Number of devices",
                kurumTur:"Institution type" } };
 
 /* Her ürünün formu kendi alanlarıyla açılır; talepler CRM'de Müşteriler'e "Görüşülüyor" olarak düşer. */
@@ -788,10 +791,18 @@ function formAc(anahtar, kaynak, secim){
   } else {
     s.programlar = Object.keys(URUNLER).map(function(k){ return [URUNLER[k].deger, URUNLER[k][d].ad]; }); s.secili = u.deger;
     if(anahtar === "crm"){
+      var ab = [["ABBY · Demo görüşmesi", d === "en" ? "Demo call" : "Demo görüşmesi"],
+                ["ABBY · Kurumsal teklif", d === "en" ? "Enterprise quote" : "Kurumsal teklif"],
+                ["ABBY · Havale/EFT ile satın alma", d === "en" ? "Buy by bank transfer" : "Havale/EFT ile satın alma"],
+                ["ABBY · Soru", d === "en" ? "General question" : "Genel soru"]];
+      s.programlar = ab; s.secili = ab[secim || 0][0]; s.alanAdi = d === "en" ? "Request type" : "Talep türü";
       s.kurumEtiketi = {tr:"Firma adı", en:"Company name"}; s.kurumZorunlu = true;
-      s.ekAlanlar = [{ ad:"adaySayisi", etiket:{tr:"Yaklaşık aday sayısı (yıllık)", en:"Approx. candidates per year"}, tip:"select",
-                       secenekler:[["50'den az",{tr:"50'den az",en:"Fewer than 50"}],["50-200",{tr:"50-200",en:"50-200"}],["200-500",{tr:"200-500",en:"200-500"}],["500'den fazla",{tr:"500'den fazla",en:"More than 500"}]] }];
-      s.baslik = d === "en" ? "Request CRM information" : "CRM hakkında bilgi alın";
+      s.ekAlanlar = [{ ad:"ekip", etiket:{tr:"Ekip büyüklüğü", en:"Team size"}, tip:"select", yarim:true,
+                       secenekler:[["1 kişi",{tr:"1 kişi",en:"1 person"}],["2-3 kişi",{tr:"2-3 kişi",en:"2-3 people"}],["4-10 kişi",{tr:"4-10 kişi",en:"4-10 people"}],["10'dan fazla",{tr:"10'dan fazla",en:"More than 10"}]] },
+                     { ad:"sistem", etiket:{tr:"Şu an kullandığınız sistem", en:"Current system"}, tip:"select", yarim:true,
+                       secenekler:[["Excel / E-Tablo",{tr:"Excel / E-Tablo",en:"Excel / spreadsheet"}],["Başka bir CRM",{tr:"Başka bir CRM",en:"Another CRM"}],["Kâğıt / defter",{tr:"Kâğıt / defter",en:"Paper"}],["Henüz yok",{tr:"Henüz yok",en:"None yet"}]] }];
+      s.baslik = d === "en" ? "ABBY request" : "ABBY talebi"; s.etiket = "ABBY CRM";
+      s.aciklama = {tr:"Formu doldurun; demo, teklif veya havale/EFT bilgileri için size e-posta ya da telefonla dönelim.", en:"Fill in the form and we will get back to you by email or phone about the demo, quote or bank transfer details."};
     }
   }
   FORM.ac(s, kaynak);
@@ -806,6 +817,9 @@ function urunDugmeleri(anahtar, kaynak, ust){
     var pa = ekle(CD.el("a", "btn btn-ana", y.paketlerB)); pa.href = CD.yol(SAYFA.boya) + "#paketler"; pa.target = "_top";
     if(document.getElementById("paketler")){ pa.removeAttribute("target"); pa.href = "#paketler"; pa.addEventListener("click", function(e){ e.preventDefault(); e.stopPropagation(); document.getElementById("paketler").scrollIntoView({behavior:"smooth"}); }); }
     var dm = ekle(CD.el("a", "btn btn-cizgi", y.demo)); dm.href = BOYA_UYG; dm.target = "_blank"; dm.rel = "noopener";
+  } else if(anahtar === "crm"){
+    var ad2 = ekle(CD.el("a", "btn btn-ana", y.demoDene)); ad2.href = ABBY_DEMO; ad2.target = "_blank"; ad2.rel = "noopener";
+    ekle(CD.el("button", "btn btn-cizgi", y.demoGor)).addEventListener("click", function(){ formAc(anahtar, kaynak); });
   } else {
     ekle(CD.el("button", "btn btn-ana", y.bilgi)).addEventListener("click", function(){ formAc(anahtar, kaynak); });
   }
@@ -906,14 +920,13 @@ function boyaDemo(){
   <section class="urun" id="crm">
     <div class="renkli" style="--r:var(--neon)">
       <div class="urun-bas"><img class="urun-logo" src="data:image/webp;base64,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" alt=""><span class="kitle" data-m="kitle"></span></div>
-      <h2>ABBY <span class="vr">CRM Solution</span><span class="rozet-durum">Pilot</span></h2>
+      <h2>ABBY <span class="vr">CRM Solution</span></h2>
       <div class="slogan" data-m="slogan"></div>
       <p class="ozet" data-m="ozet"></p>
       <div class="fiyat-satir"><b data-m="baslangic"></b><small data-m="fiyatNot"></small></div>
       <div class="butonlar"><a class="btn btn-ana" data-sayfa="crm" target="_top" data-en="Explore product">Ürünü incele</a><button class="btn btn-cizgi" data-detay="crm" data-en="Quick view">Hızlı bakış</button></div>
     </div>
     <div style="--r:var(--neon)"><div class="vitrin hud">
-      <span class="pilot">PILOT</span>
       <div class="tarayici"><div class="ust-cubuk"><i></i><i></i><i></i></div>
         <div class="crm-ic"><div class="crm-yan"><img class="yl" src="data:image/webp;base64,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" alt=""><span></span><span></span><span></span><span></span><span></span></div>
           <div class="crm-ana">
