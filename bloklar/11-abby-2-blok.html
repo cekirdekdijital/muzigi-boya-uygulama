@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ABBY CRM Solution · Fiyatlar</title>
+<script>
+/* ====== GENEL AYARLAR (tüm bloklarda aynı) ======
+   formAdresi: Google Apps Script kurulumundan sonra aldığınız "Web uygulaması URL"si.
+   Boş bırakılırsa form, bilgileri WhatsApp mesajı olarak açar.
+   Dil, Wix sayfa kodundan otomatik gelir (KURULUM-REHBERI.md, bölüm D). */
+var AYAR = {
+  site: "https://www.cekirdekdijital.com",
+  telefon: "905416832101",
+  kvkkSayfasi: "/kvkk",
+  dil: "tr",          /* Wix dil kodu gelmezse kullanılacak dil: "tr" veya "en" */
+  formAdresi: "https://script.google.com/macros/s/AKfycbwXzcIPff5v3100ciVlYv8JmJ_b8CDbVGbN3Y7PL8-v0Mxo-ynv5oovXMiwxxKu7Cah/exec"
+};
+</script>
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Exo+2:wght@500;700;800;900&family=Inter:wght@400;500;600;700&display=swap");
+:root{
+  --zemin:#04060d; --zemin2:#0a1024; --cam:rgba(14,22,48,.62);
+  --neon:#00e5ff; --mavi:#2f6bff; --mor:#8b5cff; --pembe:#ff3bd4;
+  --metin:#e8f1ff; --soluk:#93a3c4; --cizgi:rgba(0,229,255,.18);
+  --baslik:"Exo 2","Segoe UI",Roboto,Arial,sans-serif;
+  --govde:"Inter","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--zemin);color:var(--metin);font-family:var(--govde);overflow-x:hidden;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;scrollbar-width:none}
+html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}
+/* blok geçişi: üst ve alt kenarda Wix şeridine yumuşak birleşme + ince neon çizgi */
+html::before{content:"";position:fixed;left:0;right:0;top:0;height:56px;z-index:4;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(0,229,255,.55),transparent) top/100% 1px no-repeat,linear-gradient(#04060d,rgba(4,6,13,0))}
+html::after{content:"";position:fixed;left:0;right:0;bottom:0;height:64px;z-index:4;pointer-events:none;
+  background:linear-gradient(rgba(4,6,13,0),#04060d)}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(900px 500px at 85% 10%,rgba(47,107,255,.22),transparent 60%),
+             radial-gradient(700px 500px at 5% 90%,rgba(139,92,255,.18),transparent 60%),
+             radial-gradient(600px 400px at 50% 50%,rgba(0,229,255,.06),transparent 70%)}
+/* tarama çizgileri */
+body::after{content:"";position:fixed;inset:0;z-index:3;pointer-events:none;opacity:.07;
+  background:repeating-linear-gradient(0deg,#fff 0 1px,transparent 1px 3px);mix-blend-mode:overlay}
+canvas#ag{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.isik{position:fixed;z-index:0;width:520px;height:520px;border-radius:50%;pointer-events:none;left:0;top:0;
+  background:radial-gradient(circle,rgba(0,229,255,.13),transparent 65%);transform:translate(-50%,-50%);transition:opacity .3s}
+.sar{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:40px 28px 48px}
+
+/* yazı */
+.etiket{display:inline-flex;align-items:center;gap:8px;font-family:var(--baslik);font-size:12.5px;font-weight:700;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--neon);padding:7px 14px;border-radius:4px;border:1px solid var(--cizgi);background:rgba(0,229,255,.06);margin-bottom:16px}
+.etiket::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--neon);box-shadow:0 0 10px var(--neon);animation:yanip 1.4s infinite}
+@keyframes yanip{50%{opacity:.2}}
+h1,h2,h3,h4{font-family:var(--baslik);letter-spacing:-.01em}
+h1{font-size:clamp(32px,4.6vw,58px);line-height:1.04;font-weight:900}
+.neon-yazi{color:#fff;text-shadow:0 0 6px var(--neon),0 0 18px var(--neon),0 0 42px rgba(0,229,255,.6)}
+.glitch{position:relative;display:inline-block;color:var(--neon);text-shadow:0 0 10px rgba(0,229,255,.8),0 0 30px rgba(0,229,255,.5)}
+.glitch::before,.glitch::after{content:attr(data-yazi);position:absolute;left:0;top:0;width:100%;overflow:hidden}
+.glitch::before{color:var(--pembe);animation:gl1 3.2s infinite steps(1);clip-path:inset(0 0 60% 0)}
+.glitch::after{color:var(--mavi);animation:gl2 2.7s infinite steps(1);clip-path:inset(55% 0 0 0)}
+@keyframes gl1{0%,92%,100%{transform:none;opacity:0}93%{transform:translate(-3px,-1px);opacity:.9}96%{transform:translate(3px,1px);opacity:.9}}
+@keyframes gl2{0%,88%,100%{transform:none;opacity:0}89%{transform:translate(3px,1px);opacity:.9}93%{transform:translate(-2px,0);opacity:.9}}
+.alt{font-size:clamp(16px,1.6vw,19px);line-height:1.6;color:var(--soluk);margin:18px 0 26px;max-width:600px}
+.yaziyor{color:var(--metin);font-weight:600;border-right:2px solid var(--neon);padding-right:3px;animation:imlec .8s steps(1) infinite}
+@keyframes imlec{50%{border-color:transparent}}
+
+/* butonlar */
+.butonlar{display:flex;flex-wrap:wrap;gap:12px}
+.btn{position:relative;display:inline-flex;align-items:center;gap:8px;padding:14px 24px;border-radius:10px;font-family:var(--baslik);font-weight:800;
+  font-size:15px;letter-spacing:.04em;text-decoration:none;cursor:pointer;border:0;overflow:hidden;transition:transform .2s,box-shadow .25s}
+.btn-ana{color:#001018;background:linear-gradient(90deg,var(--neon),#5fd0ff 50%,var(--mavi));box-shadow:0 0 18px rgba(0,229,255,.55),0 0 50px rgba(47,107,255,.35)}
+.btn-ana::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;transform:skewX(-20deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent);animation:parilti 3.5s infinite}
+@keyframes parilti{0%,60%{left:-60%}100%{left:130%}}
+.btn-ana:hover{transform:translateY(-2px) scale(1.02);box-shadow:0 0 26px rgba(0,229,255,.85),0 0 70px rgba(47,107,255,.5)}
+.btn-cizgi{color:var(--neon);background:rgba(0,229,255,.05);border:1.5px solid rgba(0,229,255,.55);box-shadow:inset 0 0 14px rgba(0,229,255,.15)}
+.btn-cizgi:hover{transform:translateY(-2px);background:rgba(0,229,255,.12);box-shadow:0 0 20px rgba(0,229,255,.45),inset 0 0 14px rgba(0,229,255,.25)}
+
+/* kartlar (dönen neon kenar) */
+.kart{position:relative;border-radius:18px;padding:1.5px;cursor:pointer;text-align:left;font:inherit;color:inherit;border:0;background:transparent;
+  overflow:hidden;transform-style:preserve-3d;transition:transform .2s ease-out,box-shadow .3s;animation:yukari .7s ease backwards}
+.kart::before{content:"";position:absolute;inset:-60%;background:conic-gradient(from 0deg,transparent 0 70%,var(--neon) 80%,var(--mor) 90%,transparent 100%);
+  animation:don 4s linear infinite;opacity:.35;transition:opacity .3s}
+.kart:hover::before,.kart:focus-visible::before{opacity:1}
+.kart:hover,.kart:focus-visible{box-shadow:0 0 30px rgba(0,229,255,.25),0 20px 50px rgba(0,0,0,.5);outline:none}
+@keyframes don{to{transform:rotate(360deg)}}
+@keyframes yukari{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+.kart-ic{position:relative;height:100%;border-radius:16.5px;padding:24px 22px 22px;display:flex;flex-direction:column;
+  background:linear-gradient(160deg,rgba(18,28,60,.95),rgba(6,10,24,.97));backdrop-filter:blur(8px)}
+.kart-ic::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;
+  background:radial-gradient(300px circle at var(--mx,50%) var(--my,0%),rgba(0,229,255,.16),transparent 60%)}
+.kart:hover .kart-ic::after{opacity:1}
+.ikon{width:52px;height:52px;border-radius:12px;display:grid;place-items:center;margin-bottom:16px;
+  background:rgba(0,229,255,.08);border:1px solid rgba(0,229,255,.35);box-shadow:0 0 16px rgba(0,229,255,.2),inset 0 0 12px rgba(0,229,255,.15);transition:transform .35s}
+.kart:hover .ikon{transform:rotate(-8deg) scale(1.1)}
+.ikon svg{width:27px;height:27px;stroke:var(--neon);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px var(--neon))}
+.kart h3{font-size:19px;line-height:1.3;margin-bottom:8px;color:#fff}
+.kart p{font-size:14.5px;line-height:1.55;color:var(--soluk);margin-bottom:16px;flex:1}
+.incele{font-family:var(--baslik);font-size:13.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--neon)}
+.incele::after{content:" ›";display:inline-block;transition:transform .25s}
+.kart:hover .incele::after{transform:translateX(5px)}
+.rozetler{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.rozetler span{font-size:12.5px;font-weight:600;color:var(--metin);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);padding:5px 9px;border-radius:6px}
+.kitle{font-family:var(--baslik);font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--pembe);
+  border:1px solid rgba(255,59,212,.45);padding:4px 9px;border-radius:4px;text-shadow:0 0 8px rgba(255,59,212,.6)}
+.baslik2{margin:50px 0 18px;font-size:clamp(22px,2.4vw,30px);font-weight:900}
+.baslik2 small{display:block;font-family:var(--govde);font-weight:500;font-size:15px;color:var(--soluk);margin-top:6px;letter-spacing:0}
+
+/* HUD köşeleri */
+.hud{position:relative}
+.hud::before,.hud::after{content:"";position:absolute;width:22px;height:22px;border:2px solid var(--neon);filter:drop-shadow(0 0 4px var(--neon));pointer-events:none}
+.hud::before{top:-8px;left:-8px;border-right:0;border-bottom:0}
+.hud::after{bottom:-8px;right:-8px;border-left:0;border-top:0}
+
+/* açılır pencere */
+.perde{position:fixed;inset:0;z-index:20;background:rgba(2,4,12,.72);backdrop-filter:blur(6px);display:flex;align-items:flex-start;justify-content:center;
+  padding:16px;opacity:0;pointer-events:none;transition:opacity .25s}
+.perde.acik{opacity:1;pointer-events:auto}
+.pencere{position:relative;max-width:720px;width:100%;max-height:calc(100vh - 32px);overflow:auto;padding:30px 28px 26px;border-radius:18px;
+  background:linear-gradient(160deg,rgba(16,26,58,.98),rgba(5,8,20,.98));border:1px solid rgba(0,229,255,.45);
+  box-shadow:0 0 0 1px rgba(139,92,255,.25),0 0 40px rgba(0,229,255,.25),0 40px 100px rgba(0,0,0,.6);
+  clip-path:inset(0 0 100% 0 round 18px);transition:clip-path .45s cubic-bezier(.7,0,.2,1)}
+.perde.acik .pencere{clip-path:inset(0 0 0 0 round 18px)}
+.pencere::before{content:"";position:absolute;left:0;right:0;height:2px;top:0;background:var(--neon);box-shadow:0 0 14px var(--neon);opacity:0}
+.perde.acik .pencere::before{animation:tara .6s ease-out}
+@keyframes tara{0%{top:0;opacity:1}100%{top:100%;opacity:0}}
+.pencere::-webkit-scrollbar{width:8px}.pencere::-webkit-scrollbar-thumb{background:rgba(0,229,255,.35);border-radius:8px}
+.kapat{position:absolute;top:14px;right:14px;width:38px;height:38px;border-radius:8px;border:1px solid rgba(0,229,255,.4);background:rgba(0,229,255,.06);
+  color:var(--neon);font-size:20px;cursor:pointer;transition:background .2s,box-shadow .2s;z-index:2}
+.kapat:hover{background:rgba(0,229,255,.15);box-shadow:0 0 14px rgba(0,229,255,.5)}
+.pencere h2{font-size:25px;line-height:1.25;margin:2px 0 10px;padding-right:44px;color:#fff}
+.pencere .aciklama{color:var(--soluk);line-height:1.65;margin-bottom:18px}
+.liste{list-style:none;display:grid;gap:10px;margin-bottom:22px}
+.liste li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--cizgi);border-radius:10px;background:rgba(0,229,255,.03);
+  opacity:0;transform:translateX(-12px)}
+.perde.acik .liste li{animation:gir .45s ease forwards}
+@keyframes gir{to{opacity:1;transform:none}}
+.liste b{display:block;font-size:15px;margin-bottom:2px;color:#fff}
+.liste small{color:var(--soluk);font-size:13.5px;line-height:1.45}
+.liste .baglanti{display:inline-block;margin-top:6px;font-size:13.5px;font-weight:700;color:var(--neon);text-decoration:none}
+.liste .baglanti::after{content:" ↗"}
+.liste .baglanti:hover{text-shadow:0 0 8px var(--neon)}
+.nokta{flex:0 0 9px;height:9px;border-radius:50%;background:var(--neon);margin-top:6px;box-shadow:0 0 10px var(--neon)}
+
+/* ses düğmesi */
+.ses{position:fixed;right:14px;bottom:14px;z-index:30;display:flex;align-items:center;gap:8px;padding:9px 13px;border-radius:8px;cursor:pointer;
+  font-family:var(--baslik);font-size:12px;font-weight:800;letter-spacing:.12em;color:var(--neon);background:rgba(4,8,20,.85);border:1px solid rgba(0,229,255,.45)}
+.ses .cubuk{display:flex;gap:2px;align-items:flex-end;height:14px}
+.ses .cubuk i{width:3px;background:var(--neon);box-shadow:0 0 6px var(--neon);animation:eq 1s ease-in-out infinite}
+.ses .cubuk i:nth-child(2){animation-delay:.2s}.ses .cubuk i:nth-child(3){animation-delay:.4s}.ses .cubuk i:nth-child(4){animation-delay:.1s}
+@keyframes eq{0%,100%{height:3px}50%{height:14px}}
+.ses.kapali{color:var(--soluk);border-color:rgba(255,255,255,.2)}
+.ses.kapali .cubuk i{animation:none;height:3px;background:var(--soluk);box-shadow:none}
+
+@media (max-width:560px){.sar{padding:24px 16px 34px}.pencere{padding:24px 18px 20px}}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  .liste li{opacity:1;transform:none}
+  .pencere{clip-path:none}
+}
+
+.ipucu{position:fixed;z-index:40;max-width:280px;padding:9px 13px;border-radius:10px;font-size:13px;line-height:1.35;color:#e8f9ff;background:rgba(10,26,46,.92);border:1px solid rgba(0,229,255,.55);box-shadow:0 0 18px rgba(0,229,255,.35);pointer-events:none;opacity:0;transform:translateY(6px) scale(.96);transition:opacity .3s,transform .3s}
+.ipucu.gor{opacity:1;transform:none}
+
+</style>
+<script>
+/* ===== Çekirdek Dijital · ortak efektler ===== */
+var CD = (function(){
+  var az = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---- DİL: Wix sayfa kodundan gelir (tr / en). Gelmezse AYAR.dil kullanılır. ---- */
+  var dil = (window.AYAR && AYAR.dil) || "tr", dilDinleyiciler = [];
+  function dilAyarla(d){ if((d === "tr" || d === "en") && d !== dil){ dil = d; document.documentElement.lang = d; dilDinleyiciler.forEach(function(f){ f(d); }); } }
+  window.addEventListener("message", function(e){
+    var d = e.data; if(d && typeof d === "object") d = d.dil;
+    if(typeof d === "string") dilAyarla(d.slice(0,2).toLowerCase());
+  });
+  try { window.parent.postMessage({ tip: "cd-dil-iste" }, "*"); } catch(e){}
+  function dilDegisince(f){ dilDinleyiciler.push(f); }
+  function t(sozluk){ return sozluk[dil] || sozluk.tr; }
+  function yol(adres){ return AYAR.site + (dil === "en" ? "/en" : "") + adres; }
+
+  /* ---- SES: dosya yok, tarayıcı içinde sentezlenir ---- */
+  var ctx = null, acik = true, sonUzerinde = 0;
+  try { acik = localStorage.getItem("cd-ses") !== "0"; } catch(e){}
+  function baglam(){ if(!ctx){ var A = window.AudioContext || window.webkitAudioContext; if(A) ctx = new A(); } if(ctx && ctx.state === "suspended") ctx.resume(); return ctx; }
+  function ton(f1, f2, sure, tip, ses, gecikme){
+    if(!acik) return; var c = baglam(); if(!c) return;
+    var t = c.currentTime + (gecikme || 0), o = c.createOscillator(), g = c.createGain();
+    o.type = tip || "sine"; o.frequency.setValueAtTime(f1, t); if(f2) o.frequency.exponentialRampToValueAtTime(f2, t + sure);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(ses || 0.05, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + sure);
+    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + sure + 0.02);
+  }
+  var SES = {
+    uzerinde: function(){ var s = Date.now(); if(s - sonUzerinde < 70) return; sonUzerinde = s; ton(1800, 2400, 0.04, "sine", 0.018); },
+    tik: function(){ ton(600, 1400, 0.09, "square", 0.03); },
+    ac: function(){ [523, 784, 1046, 1568].forEach(function(f, i){ ton(f, f * 1.01, 0.12, "triangle", 0.04, i * 0.05); }); ton(80, 400, 0.35, "sawtooth", 0.015); },
+    kapat: function(){ ton(900, 160, 0.22, "triangle", 0.04); },
+    basari: function(){ [659, 880, 1318].forEach(function(f, i){ ton(f, null, 0.18, "sine", 0.05, i * 0.09); }); },
+    hata: function(){ ton(220, 140, 0.25, "square", 0.03); }
+  };
+  function sesDugmesi(){
+    var b = document.createElement("button"); b.className = "ses" + (acik ? "" : " kapali"); b.setAttribute("aria-label", "Ses efektlerini aç veya kapat");
+    b.innerHTML = '<span class="cubuk"><i></i><i></i><i></i><i></i></span><span class="y"></span>';
+    function yaz(){ b.querySelector(".y").textContent = acik ? (dil === "en" ? "SOUND ON" : "SES AÇIK") : (dil === "en" ? "SOUND OFF" : "SES KAPALI"); b.classList.toggle("kapali", !acik); }
+    dilDegisince(yaz);
+    yaz();
+    b.addEventListener("click", function(){ acik = !acik; try{ localStorage.setItem("cd-ses", acik ? "1" : "0"); }catch(e){} yaz(); if(acik) SES.tik(); });
+    document.body.appendChild(b);
+  }
+  function sesBagla(kok){
+    (kok || document).querySelectorAll("a, button, .kart, input[type=checkbox], select").forEach(function(el){
+      if(el.dataset.sesli) return; el.dataset.sesli = "1";
+      el.addEventListener("mouseenter", SES.uzerinde);
+      if(!el.classList.contains("ses") && !el.classList.contains("kapat")) el.addEventListener("click", SES.tik);
+    });
+  }
+
+  /* ---- Arka plan ağı + imleç ışığı ---- */
+  function arkaPlan(){
+    var c = document.createElement("canvas"); c.id = "ag"; document.body.prepend(c);
+    var isik = document.createElement("div"); isik.className = "isik"; document.body.prepend(isik);
+    var x = c.getContext("2d"), n = [], w, h, fare = {x:-999, y:-999};
+    function boyut(){ w = c.width = innerWidth; h = c.height = innerHeight; n = [];
+      var adet = Math.min(85, Math.floor(w * h / 14000));
+      for (var i = 0; i < adet; i++) n.push({x:Math.random()*w, y:Math.random()*h, vx:(Math.random()-.5)*.45, vy:(Math.random()-.5)*.45, r:Math.random()*1.6+0.8}); }
+    function ciz(){ x.clearRect(0,0,w,h);
+      for (var i = 0; i < n.length; i++){ var p = n[i];
+        if(!az){ p.x += p.vx; p.y += p.vy; if(p.x<0||p.x>w) p.vx*=-1; if(p.y<0||p.y>h) p.vy*=-1;
+          var fx = fare.x - p.x, fy = fare.y - p.y, fd = fx*fx + fy*fy; if(fd < 30000){ p.x += fx * 0.006; p.y += fy * 0.006; } }
+        x.fillStyle = "rgba(0,229,255,.85)"; x.shadowColor = "#00e5ff"; x.shadowBlur = 8; x.beginPath(); x.arc(p.x,p.y,p.r,0,6.283); x.fill(); x.shadowBlur = 0;
+        for (var j = i+1; j < n.length; j++){ var q = n[j], dx = p.x-q.x, dy = p.y-q.y, d = dx*dx+dy*dy;
+          if (d < 16000){ x.strokeStyle = "rgba(47,140,255," + (0.35*(1-d/16000)) + ")"; x.lineWidth = 1; x.beginPath(); x.moveTo(p.x,p.y); x.lineTo(q.x,q.y); x.stroke(); } }
+        var md = (fare.x-p.x)*(fare.x-p.x) + (fare.y-p.y)*(fare.y-p.y);
+        if (md < 26000){ x.strokeStyle = "rgba(255,59,212," + (0.5*(1-md/26000)) + ")"; x.beginPath(); x.moveTo(p.x,p.y); x.lineTo(fare.x,fare.y); x.stroke(); } }
+      if(!az) requestAnimationFrame(ciz); }
+    addEventListener("mousemove", function(e){ fare.x = e.clientX; fare.y = e.clientY; isik.style.left = e.clientX + "px"; isik.style.top = e.clientY + "px"; });
+    addEventListener("mouseleave", function(){ fare.x = fare.y = -999; });
+    addEventListener("touchmove", function(e){ var t = e.touches[0]; if(t){ fare.x = t.clientX; fare.y = t.clientY; } }, {passive:true});
+    addEventListener("touchend", function(){ fare.x = fare.y = -999; });
+    addEventListener("resize", function(){ boyut(); if(az) ciz(); });
+    boyut(); ciz();
+  }
+
+  /* ---- Kart eğilme ve ışık takibi ---- */
+  function kartEfekti(kok){
+    (kok || document).querySelectorAll(".kart").forEach(function(k){
+      if(k.dataset.egim) return; k.dataset.egim = "1";
+      k.addEventListener("mousemove", function(e){
+        var r = k.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+        k.style.setProperty("--mx", (px*100) + "%"); k.style.setProperty("--my", (py*100) + "%");
+        if(!az) k.style.transform = "perspective(800px) rotateY(" + ((px-.5)*8) + "deg) rotateX(" + ((.5-py)*8) + "deg) translateY(-4px)";
+      });
+      k.addEventListener("mouseleave", function(){ k.style.transform = ""; });
+    });
+  }
+
+  /* ---- Yazıyor efekti ---- */
+  function yaziyor(el, kelimeler){
+    if(!el) return; if(az){ el.textContent = kelimeler[0]; return; }
+    var i = 0, j = 0, sil = false;
+    (function adim(){ var k = kelimeler[i];
+      el.textContent = k.slice(0, j);
+      if(!sil && j < k.length){ j++; setTimeout(adim, 70); }
+      else if(!sil){ sil = true; setTimeout(adim, 1600); }
+      else if(j > 0){ j--; setTimeout(adim, 35); }
+      else { sil = false; i = (i + 1) % kelimeler.length; setTimeout(adim, 250); } })();
+  }
+
+  /* ---- Sayaç ---- */
+  function sayac(){
+    document.querySelectorAll("[data-say]").forEach(function(el){
+      var hedef = +el.getAttribute("data-say"), t0 = null;
+      if(az){ el.textContent = hedef; return; }
+      function f(t){ if(!t0) t0 = t; var p = Math.min(1, (t - t0) / 1400); el.textContent = Math.round(hedef * (1 - Math.pow(1-p, 3))); if(p < 1) requestAnimationFrame(f); }
+      setTimeout(function(){ requestAnimationFrame(f); }, 400);
+    });
+  }
+
+  /* ---- Açılır pencere ---- */
+  var perde, pencere, icerik, sonOdak;
+  function pencereKur(){
+    perde = document.createElement("div"); perde.className = "perde"; perde.setAttribute("role","dialog"); perde.setAttribute("aria-modal","true");
+    perde.innerHTML = '<div class="pencere"><button class="kapat" aria-label="Kapat">×</button><div class="pencere-icerik"></div></div>';
+    document.body.appendChild(perde);
+    pencere = perde.querySelector(".pencere"); icerik = perde.querySelector(".pencere-icerik");
+    perde.querySelector(".kapat").addEventListener("click", kapat);
+    perde.addEventListener("click", function(e){ if(e.target === perde) kapat(); });
+    document.addEventListener("keydown", function(e){ if(e.key === "Escape" && perde.classList.contains("acik")) kapat(); });
+  }
+  function ac(doldur, kaynak){
+    sonOdak = kaynak || document.activeElement;
+    icerik.innerHTML = ""; doldur(icerik);
+    var ust = kaynak ? kaynak.getBoundingClientRect().top - 20 : 0;
+    pencere.style.marginTop = Math.max(0, Math.min(ust, innerHeight - pencere.offsetHeight - 32)) + "px";
+    pencere.scrollTop = 0;
+    perde.classList.add("acik"); SES.ac(); sesBagla(icerik);
+    perde.querySelector(".kapat").focus();
+  }
+  function kapat(){ perde.classList.remove("acik"); SES.kapat(); if(sonOdak && sonOdak.focus) sonOdak.focus(); }
+
+  /* yardımcı: güvenli öğe oluşturma */
+  function el(etiket, sinif, metin){ var d = document.createElement(etiket); if(sinif) d.className = sinif; if(metin != null) d.textContent = metin; return d; }
+  function liste(ust, satirlar){
+    var ul = el("ul", "liste");
+    satirlar.forEach(function(s, i){ var li = el("li"); li.style.animationDelay = (0.07*i + 0.2) + "s";
+      li.appendChild(el("span", "nokta")); var d = el("div"); d.appendChild(el("b", null, s[0])); if(s[1]) d.appendChild(el("small", null, s[1]));
+      if(s[2]){ var a = el("a", "baglanti", s[3] || s[2].replace(/^https?:\/\//, "")); a.href = s[2]; a.target = "_blank"; a.rel = "noopener"; d.appendChild(a); }
+      li.appendChild(d); ul.appendChild(li); });
+    ust.appendChild(ul); return ul;
+  }
+
+  /* data-en="..." taşıyan öğelerin metnini dile göre değiştirir (Türkçesi öğenin kendi içeriğidir). */
+  function metinleriCevir(){
+    document.querySelectorAll("[data-en]").forEach(function(x){
+      if(x.dataset.tr == null) x.dataset.tr = x.innerHTML;
+      x.innerHTML = dil === "en" ? x.dataset.en : x.dataset.tr;
+      if(x.classList.contains("glitch")) x.setAttribute("data-yazi", x.textContent);
+    });
+    var k = perde && perde.querySelector(".kapat"); if(k) k.setAttribute("aria-label", dil === "en" ? "Close" : "Kapat");
+  }
+  /* ---- Site içi bağlantılar: Wix sayfa kodu varsa aynı sekmede, yoksa yeni sekmede açılır ---- */
+  var velo = false;
+  window.addEventListener("message", function(e){ if(e.data && e.data.dil) velo = true; });
+  function linkleriBagla(){
+    document.addEventListener("click", function(e){
+      var a = e.target.closest ? e.target.closest("a[target=_top]") : null;
+      if(!a) return;
+      if(velo){ e.preventDefault(); window.parent.postMessage({ tip: "cd-git", adres: a.href }, "*"); }
+      else a.target = "_blank";
+    });
+  }
+
+  /* ---- Oyun ipucu: 15 sn'de bir, 2 sn görünür; imlecin/parmağın son yerinde çıkar ---- */
+  function ipucu(){
+    if(az) return;
+    var k = document.createElement("div"); k.className = "ipucu"; document.body.appendChild(k);
+    var son = null, dokunmatik = false;
+    addEventListener("mousemove", function(e){ son = {x:e.clientX, y:e.clientY, t:Date.now()}; dokunmatik = false; });
+    addEventListener("touchstart", function(e){ var t = e.touches[0]; if(t){ son = {x:t.clientX, y:t.clientY, t:Date.now()}; dokunmatik = true; } }, {passive:true});
+    setInterval(function(){
+      if(!son || Date.now() - son.t > 30000 || document.hidden) return;
+      if(perde && perde.classList.contains("acik")) return;
+      k.textContent = dil === "en" ? (dokunmatik ? "\u2726 Tip: swipe to connect the dots!" : "\u2726 Tip: move your cursor to connect the dots!")
+                                   : (dokunmatik ? "\u2726 İpucu: parmağını kaydır, noktaları birleştir!" : "\u2726 İpucu: imleci gezdir, noktaları birleştir!");
+      var gx = Math.max(10, Math.min(innerWidth - 290, son.x + 18)), gy = Math.max(10, son.y - 56);
+      k.style.left = gx + "px"; k.style.top = gy + "px";
+      k.classList.add("gor"); setTimeout(function(){ k.classList.remove("gor"); }, 2000);
+    }, 15000);
+  }
+  function baslat(){ arkaPlan(); pencereKur(); sesDugmesi(); metinleriCevir(); sesBagla(); kartEfekti(); sayac(); linkleriBagla(); ipucu();
+    dilDegisince(function(){ metinleriCevir(); if(perde.classList.contains("acik")) kapat(); }); }
+  return { baslat:baslat, ac:ac, kapat:kapat, SES:SES, sesBagla:sesBagla, kartEfekti:kartEfekti, yaziyor:yaziyor, el:el, liste:liste,
+           dil:function(){ return dil; }, t:t, yol:yol, dilDegisince:dilDegisince };
+})();
+
+/* ===== Kayıt ve fiyat bilgisi formu ===== */
+var FORM = (function(){
+  var css = document.createElement("style");
+  css.textContent = [
+    ".form{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}",
+    ".form .tam{grid-column:1/-1}",
+    ".form label{display:block;font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--soluk);margin-bottom:6px}",
+    ".form input,.form select,.form textarea{width:100%;font:inherit;font-size:15px;color:#fff;background:rgba(0,229,255,.04);border:1px solid rgba(0,229,255,.3);",
+    "border-radius:8px;padding:11px 12px;outline:none;transition:border-color .2s,box-shadow .2s}",
+    ".form select option{background:#0a1024;color:#fff}",
+    ".form input:focus,.form select:focus,.form textarea:focus{border-color:var(--neon);box-shadow:0 0 0 3px rgba(0,229,255,.15),0 0 16px rgba(0,229,255,.25)}",
+    ".form .hatali{border-color:var(--pembe)!important;box-shadow:0 0 0 3px rgba(255,59,212,.18)!important}",
+    ".form textarea{min-height:80px;resize:vertical}",
+    ".onay{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.5;color:var(--soluk);text-transform:none!important;letter-spacing:0!important;font-weight:500!important;cursor:pointer}",
+    ".onay input{width:18px!important;height:18px;flex:0 0 18px;margin-top:2px;padding:0;accent-color:#00e5ff}",
+    ".onay a{color:var(--neon)}",
+    ".gizli-alan{position:absolute;left:-9999px}",
+    ".form-not{font-size:13px;color:var(--pembe);min-height:18px}",
+    ".tamam{text-align:center;padding:24px 6px}",
+    ".tamam .halka{width:84px;height:84px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--neon);",
+    "box-shadow:0 0 24px rgba(0,229,255,.6),inset 0 0 20px rgba(0,229,255,.3);font-size:40px;color:var(--neon);animation:nabiz2 1.6s ease-in-out infinite}",
+    "@keyframes nabiz2{50%{box-shadow:0 0 40px rgba(0,229,255,.9),inset 0 0 26px rgba(0,229,255,.5)}}",
+    "@media (max-width:560px){.form{grid-template-columns:1fr}}"
+  ].join("");
+  document.head.appendChild(css);
+
+  var M = {
+    tr: { etiket:"Bilgi ve kayıt", baslik:"Detay ve fiyat bilgisi alın", aciklama:"Formu doldurun, program içeriği, takvim ve fiyat bilgisini size iletelim. Bilgi almak sizi kayda zorlamaz.",
+      adsoyad:"Ad soyad", veli:"Veli ad soyad", ogrenci:"Çocuğun adı (isteğe bağlı)", yas:"Çocuğun yaş grubu", telefon:"Telefon", eposta:"E-posta", program:"Program", seviye:"Seviye", katilim:"Katılım türü",
+      katilimS:["Bireysel","Kurumsal (grup)"], kurum:"Kurum adı (varsa)", mesaj:"Notunuz",
+      kvkk:'Başvurumun değerlendirilmesi için kişisel verilerimin işlenmesine ilişkin <a target="_blank" rel="noopener">Aydınlatma Metni</a>\'ni okudum. *',
+      izin:"Yeni eğitim ve kampanyalardan e-posta, SMS veya WhatsApp ile haberdar olmak istiyorum. (İsteğe bağlı)",
+      gonder:"Gönder", gonderiliyor:"Gönderiliyor…", eksik:"Lütfen işaretli alanları kontrol edin.", kvkkUyari:"Devam etmek için Aydınlatma Metni onay kutusunu işaretleyin.",
+      hata:"Gönderilemedi. İnternet bağlantınızı kontrol edip tekrar deneyin.", tamam:"Talebiniz alındı", tamamAlt:"En kısa sürede size dönüş yapacağız. Acil sorularınız için WhatsApp'tan yazabilirsiniz.",
+      wa:"WhatsApp'tan yazın", waMetin:"Merhaba, bilgi almak istiyorum." },
+    en: { etiket:"Info & registration", baslik:"Get details and pricing", aciklama:"Fill in the form and we will send you the program content, schedule and pricing. Asking for information does not commit you to enrol.",
+      adsoyad:"Full name", veli:"Parent's full name", ogrenci:"Child's first name (optional)", yas:"Child's age group", telefon:"Phone", eposta:"E-mail", program:"Program", seviye:"Level", katilim:"Participation",
+      katilimS:["Individual","Corporate (group)"], kurum:"Organisation (if any)", mesaj:"Your note",
+      kvkk:'I have read the <a target="_blank" rel="noopener">Privacy Notice</a> on the processing of my personal data to evaluate my application. *',
+      izin:"I would like to hear about new trainings and offers by e-mail, SMS or WhatsApp. (Optional)",
+      gonder:"Send", gonderiliyor:"Sending…", eksik:"Please check the highlighted fields.", kvkkUyari:"Please tick the Privacy Notice box to continue.",
+      hata:"Could not send. Please check your connection and try again.", tamam:"Request received", tamamAlt:"We will get back to you shortly. For urgent questions, message us on WhatsApp.",
+      wa:"Message on WhatsApp", waMetin:"Hello, I would like some information." }
+  };
+
+  function alan(ust, ad, etiket, tip, zorunlu, tam, secenekler, deger){
+    var d = CD.el("div", tam ? "tam" : ""); d.dataset.alan = ad; var l = CD.el("label", null, etiket + (zorunlu ? " *" : "")); l.htmlFor = "f-" + ad; d.appendChild(l);
+    var g;
+    if(tip === "select"){ g = CD.el("select"); secenekler.forEach(function(s){ if(typeof s === "string") s = [s, s]; var o = CD.el("option", null, s[1]); o.value = s[0]; g.appendChild(o); }); }
+    else if(tip === "textarea"){ g = CD.el("textarea"); }
+    else { g = CD.el("input"); g.type = tip; }
+    g.id = "f-" + ad; g.name = ad; if(zorunlu) g.required = true; if(deger) g.value = deger;
+    if(tip === "tel"){ g.placeholder = "05xx xxx xx xx"; g.autocomplete = "tel"; }
+    if(tip === "email") g.autocomplete = "email";
+    if(ad === "adsoyad") g.autocomplete = "name";
+    d.appendChild(g); ust.appendChild(d); return g;
+  }
+
+  /* s: { programlar:[[degerTR, etiket],...], secili, seviyeler:[[degerTR, etiket],...], baslik, alanAdi, tur:"Eğitim"|"Genel"|"Ürün"|..., cocukProgramlari:[degerTR,...],
+          katilimYok:true (katılım türü gizlenir), kurumEtiketi:{tr,en}, kurumZorunlu:true,
+          ekAlanlar:[{ad, etiket:{tr,en}, tip:"text"|"number"|"select", secenekler:[[degerTR,{tr,en}],...], zorunlu}] } */
+  var YAS = [["10-11 yaş", {tr:"10-11 yaş", en:"Ages 10-11"}], ["12-14 yaş", {tr:"12-14 yaş", en:"Ages 12-14"}]];
+  function ac(s, kaynak){
+    var m = CD.t(M);
+    CD.ac(function(k){
+      k.appendChild(CD.el("span", "etiket", s.etiket || m.etiket));
+      k.appendChild(CD.el("h2", null, s.baslik || m.baslik));
+      k.appendChild(CD.el("p", "aciklama", s.aciklama ? CD.t(s.aciklama) : m.aciklama));
+      var f = CD.el("form", "form"); f.noValidate = true;
+      var program = alan(f, "program", s.alanAdi || m.program, "select", true, true, s.programlar, s.secili);
+      var ogr = alan(f, "ogrenci", m.ogrenci, "text", false, false);
+      var yas = alan(f, "yas", m.yas, "select", false, false, [["", "—"]].concat(YAS.map(function(y){ return [y[0], CD.t(y[1])]; })));
+      var ad = alan(f, "adsoyad", m.adsoyad, "text", true);
+      var tel = alan(f, "telefon", m.telefon, "tel", true);
+      var ep = alan(f, "eposta", m.eposta, "email", true, true);
+      var sev = s.seviyeler ? alan(f, "seviye", m.seviye, "select", false, false, s.seviyeler) : null;
+      var kat = s.katilimYok ? null : alan(f, "katilim", m.katilim, "select", false, !s.seviyeler, [["Bireysel", m.katilimS[0]], ["Kurumsal (grup)", m.katilimS[1]]]);
+      var kurumAd = s.kurumEtiketi ? CD.t(s.kurumEtiketi) : m.kurum;
+      var kurum = alan(f, "kurum", kurumAd, "text", !!s.kurumZorunlu, true);
+      var ekler = (s.ekAlanlar || []).map(function(e){
+        var sec = e.secenekler ? [["", "—"]].concat(e.secenekler.map(function(o){ return [o[0], CD.t(o[1])]; })) : null;
+        return { e: e, g: alan(f, e.ad, CD.t(e.etiket), e.tip || "text", !!e.zorunlu, !e.yarim, sec) };
+      });
+      var mesaj = alan(f, "mesaj", m.mesaj, "textarea", false, true);
+      var tuzak = CD.el("input", "gizli-alan"); tuzak.name = "web"; tuzak.tabIndex = -1; tuzak.autocomplete = "off"; tuzak.setAttribute("aria-hidden", "true"); f.appendChild(tuzak);
+
+      function cocukMu(){ return (s.cocukProgramlari || []).indexOf(program.value) > -1; }
+      function guncelle(){
+        var c = cocukMu();
+        ogr.parentNode.style.display = c ? "" : "none";
+        yas.parentNode.style.display = c ? "" : "none"; yas.required = c;
+        yas.parentNode.querySelector("label").textContent = m.yas + (c ? " *" : "");
+        ad.parentNode.querySelector("label").textContent = (c ? m.veli : m.adsoyad) + " *";
+      }
+      program.addEventListener("change", guncelle); guncelle();
+
+      var o1 = CD.el("label", "onay tam"); var c1 = CD.el("input"); c1.type = "checkbox"; o1.appendChild(c1);
+      var t1 = CD.el("span"); t1.innerHTML = m.kvkk; t1.querySelector("a").href = CD.yol(AYAR.kvkkSayfasi); o1.appendChild(t1); f.appendChild(o1);
+      var o2 = CD.el("label", "onay tam"); var c2 = CD.el("input"); c2.type = "checkbox"; o2.appendChild(c2);
+      o2.appendChild(CD.el("span", null, m.izin)); f.appendChild(o2);
+
+      var not = CD.el("div", "form-not tam"); not.setAttribute("role", "alert"); f.appendChild(not);
+      var bd = CD.el("div", "butonlar tam"); var gonder = CD.el("button", "btn btn-ana", m.gonder); gonder.type = "submit"; bd.appendChild(gonder); f.appendChild(bd);
+      k.appendChild(f);
+
+      f.addEventListener("submit", function(e){
+        e.preventDefault(); not.textContent = "";
+        var eksik = [];
+        f.querySelectorAll("[required]").forEach(function(g){ var bos = !g.value.trim(); g.classList.toggle("hatali", bos); if(bos) eksik.push(g); });
+        if(ep.value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ep.value)){ ep.classList.add("hatali"); eksik.push(ep); }
+        if(tel.value && tel.value.replace(/\D/g, "").length < 10){ tel.classList.add("hatali"); eksik.push(tel); }
+        if(eksik.length){ not.textContent = m.eksik; CD.SES.hata(); eksik[0].focus(); return; }
+        if(!c1.checked){ not.textContent = m.kvkkUyari; CD.SES.hata(); return; }
+        if(tuzak.value) return;
+        var tur = s.tur || "Eğitim"; if(tur === "Genel" && /Eğitim Programı$/.test(program.value)) tur = "Eğitim";
+        var ekMetin = ekler.filter(function(x){ return x.g.value.trim(); }).map(function(x){ return x.e.etiket.tr + ": " + x.g.value.trim(); }).join(" · ");
+        var veri = { tur: tur, adsoyad: ad.value.trim(), ogrenci: cocukMu() ? ogr.value.trim() : "", yas: cocukMu() ? yas.value : "", ekler: ekMetin, telefon: tel.value.trim(), eposta: ep.value.trim(),
+          program: program.value, seviye: sev ? sev.value : "", katilim: kat ? kat.value : "", kurum: kurum.value.trim(),
+          mesaj: mesaj.value.trim(), izin: c2.checked ? "Evet" : "Hayır", dil: CD.dil(), kaynak: AYAR.site };
+        gonder.disabled = true; gonder.textContent = m.gonderiliyor;
+        if(AYAR.formAdresi){
+          fetch(AYAR.formAdresi, { method: "POST", mode: "no-cors", body: new URLSearchParams(veri) })
+            .then(function(){ tamam(k, m); })
+            .catch(function(){ gonder.disabled = false; gonder.textContent = m.gonder; not.textContent = m.hata; CD.SES.hata(); });
+        } else {
+          var metin = m.waMetin + "\n" + m.program + ": " + veri.program + (veri.seviye ? " (" + veri.seviye + ")" : "") +
+            (veri.ogrenci ? "\n" + m.ogrenci + ": " + veri.ogrenci : "") + (veri.yas ? "\n" + m.yas + ": " + veri.yas : "") +
+            (veri.ekler ? "\n" + veri.ekler : "") +
+            "\n" + m.adsoyad + ": " + veri.adsoyad + "\n" + m.telefon + ": " + veri.telefon + "\n" + m.eposta + ": " + veri.eposta +
+            (veri.kurum ? "\n" + m.kurum + ": " + veri.kurum : "") + (veri.mesaj ? "\n" + m.mesaj + ": " + veri.mesaj : "");
+          window.open("https://wa.me/" + AYAR.telefon + "?text=" + encodeURIComponent(metin), "_blank");
+          tamam(k, m);
+        }
+      });
+    }, kaynak);
+  }
+  function tamam(k, m){
+    k.innerHTML = "";
+    var d = CD.el("div", "tamam"); d.appendChild(CD.el("div", "halka", "✓"));
+    d.appendChild(CD.el("h2", null, m.tamam));
+    d.appendChild(CD.el("p", "aciklama", m.tamamAlt));
+    var a = CD.el("a", "btn btn-cizgi", m.wa); a.href = "https://wa.me/" + AYAR.telefon; a.target = "_blank"; a.rel = "noopener"; d.appendChild(a);
+    k.appendChild(d); CD.SES.basari();
+  }
+  return { ac: ac };
+})();
+
+</script>
+</head>
+<body>
+<!--BASLIK:ABBY CRM Solution · Fiyatlar-->
+<style>
+  .secici{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 34px}
+  .secici a{font-family:var(--baslik);font-weight:700;font-size:14px;letter-spacing:.05em;text-decoration:none;padding:10px 16px;border-radius:8px;
+    color:var(--soluk);border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.03);transition:all .2s}
+  .secici a:hover{color:#fff;border-color:var(--neon);box-shadow:0 0 14px rgba(0,229,255,.35)}
+  .urun{display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:center;padding:34px 0;border-top:1px solid rgba(0,229,255,.12)}
+  .urun:nth-of-type(even) .vitrin{order:2}
+  .urun .renkli{--r:var(--neon)}
+  .urun h2{font-size:clamp(26px,3vw,38px);line-height:1.1;margin:6px 0 10px;color:#fff}
+  .urun h2 .vr,.urun h1 .vr{color:var(--r);text-shadow:0 0 14px var(--r)}
+  .urun h1{line-height:1.08;margin:6px 0 12px;color:#fff}
+  .slogan{font-size:17px;color:var(--metin);margin-bottom:10px;font-weight:600}
+  .urun p.ozet{color:var(--soluk);line-height:1.65;margin-bottom:16px}
+  .etiketler{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
+  .etiketler span{font-size:12.5px;font-weight:600;padding:5px 10px;border-radius:999px;color:var(--metin);border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04)}
+  .ozellik3{list-style:none;display:grid;gap:9px;margin-bottom:22px}
+  .ozellik3 li{display:flex;gap:10px;align-items:flex-start;color:var(--metin);font-size:15px;line-height:1.45}
+  .ozellik3 li::before{content:"";flex:0 0 8px;height:8px;margin-top:7px;border-radius:2px;background:var(--r);box-shadow:0 0 10px var(--r);transform:rotate(45deg)}
+  .vitrin{position:relative;border-radius:18px;padding:22px;min-height:330px;display:grid;place-items:center;
+    background:radial-gradient(circle at 50% 40%,rgba(0,229,255,.12),transparent 65%),var(--cam);border:1px solid var(--cizgi);overflow:hidden}
+  /* CRM ekranı */
+  .tarayici{width:100%;max-width:440px;border-radius:12px;overflow:hidden;border:1px solid rgba(0,229,255,.4);background:#070c1c;box-shadow:0 0 30px rgba(0,229,255,.2)}
+  .tarayici .ust-cubuk{display:flex;gap:6px;padding:9px 12px;background:#0d1530;border-bottom:1px solid rgba(0,229,255,.2)}
+  .tarayici .ust-cubuk i{width:9px;height:9px;border-radius:50%;background:#ff5f57}.tarayici .ust-cubuk i:nth-child(2){background:#febc2e}.tarayici .ust-cubuk i:nth-child(3){background:#28c840}
+  .crm-ic{display:grid;grid-template-columns:90px 1fr;min-height:230px}
+  .crm-yan{background:#0a1126;padding:12px 8px;display:grid;gap:8px;align-content:start}
+  .crm-yan span{height:9px;border-radius:4px;background:rgba(255,255,255,.12)}.crm-yan span:first-child{background:var(--neon);box-shadow:0 0 8px var(--neon)}
+  .crm-ana{padding:12px;display:grid;gap:8px;align-content:start}
+  .crm-kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:4px}
+  .crm-kpi div{padding:8px;border-radius:6px;background:rgba(0,229,255,.07);border:1px solid rgba(0,229,255,.25);font-family:var(--baslik);font-size:16px;font-weight:800;color:#fff}
+  .crm-kpi small{display:block;font-family:var(--govde);font-size:9.5px;font-weight:500;color:var(--soluk)}
+  .crm-satir{display:grid;grid-template-columns:1fr 60px 54px;gap:6px;align-items:center;padding:7px 8px;border-radius:6px;background:rgba(255,255,255,.04);
+    font-size:11px;color:var(--metin);animation:satir 6s ease-in-out infinite;opacity:0}
+  .crm-satir:nth-child(3){animation-delay:.4s}.crm-satir:nth-child(4){animation-delay:.8s}.crm-satir:nth-child(5){animation-delay:1.2s}
+  .crm-satir b{font-size:9.5px;padding:3px 6px;border-radius:999px;text-align:center;color:#001018;background:var(--neon)}
+  .crm-satir b.m{background:var(--mor);color:#fff}.crm-satir b.p{background:var(--pembe);color:#fff}
+  .crm-satir em{height:5px;border-radius:3px;background:linear-gradient(90deg,var(--mavi),var(--neon));font-style:normal}
+  @keyframes satir{0%{opacity:0;transform:translateX(-14px)}10%,85%{opacity:1;transform:none}100%{opacity:0}}
+  /* Telefon + fiş */
+  .telefon{position:relative;width:170px;height:300px;border-radius:26px;border:2px solid rgba(0,229,255,.55);background:#060b19;box-shadow:0 0 30px rgba(0,229,255,.25);padding:16px 12px}
+  .telefon::before{content:"";position:absolute;top:7px;left:50%;width:46px;height:5px;border-radius:3px;background:rgba(255,255,255,.2);transform:translateX(-50%)}
+  .barkod{position:relative;height:74px;margin:10px 4px 12px;border-radius:8px;background:repeating-linear-gradient(90deg,#e8f1ff 0 2px,transparent 2px 4px,#e8f1ff 4px 7px,transparent 7px 9px);opacity:.85;overflow:hidden}
+  .barkod::after{content:"";position:absolute;left:0;right:0;height:3px;background:#ff2b4e;box-shadow:0 0 12px #ff2b4e;animation:tarama 1.8s ease-in-out infinite}
+  @keyframes tarama{0%,100%{top:4px}50%{top:66px}}
+  .tel-satir{display:flex;justify-content:space-between;font-size:11px;color:var(--metin);padding:6px 4px;border-bottom:1px dashed rgba(255,255,255,.15)}
+  .tel-toplam{display:flex;justify-content:space-between;margin-top:10px;font-family:var(--baslik);font-weight:800;color:var(--neon);font-size:14px;padding:0 4px}
+  .fis{position:absolute;right:-118px;top:40px;width:120px;padding:10px 9px;background:#f4f7fb;color:#111;font-family:monospace;font-size:9px;line-height:1.5;
+    border-radius:2px;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:fis 5s ease-in-out infinite;transform-origin:top}
+  .fis::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:6px;background:linear-gradient(-45deg,transparent 4px,#f4f7fb 0) 0 0/8px 8px,linear-gradient(45deg,transparent 4px,#f4f7fb 0) 0 0/8px 8px}
+  @keyframes fis{0%,8%{clip-path:inset(0 0 100% 0)}45%,90%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(0 0 100% 0)}}
+  .yazici{position:absolute;right:-128px;top:22px;width:140px;height:22px;border-radius:6px;background:#1a2340;border:1px solid rgba(0,229,255,.4);box-shadow:0 0 12px rgba(0,229,255,.25)}
+  .tel-kap{position:relative;margin-right:120px}
+  /* Müziği Boya */
+  .boya{width:100%;max-width:440px}
+  .boya canvas{width:100%;height:auto;border-radius:12px;border:1px solid rgba(255,59,212,.5);box-shadow:0 0 30px rgba(255,59,212,.2);display:block}
+  .boya .alt-cubuk{display:flex;align-items:center;justify-content:space-between;margin-top:12px;gap:10px}
+  .notalar{display:flex;gap:4px;align-items:flex-end;height:32px}
+  .notalar i{width:10px;border-radius:3px;background:var(--pembe);box-shadow:0 0 8px var(--pembe);height:4px;transition:height .12s}
+  .dinle{font-family:var(--baslik);font-weight:800;font-size:13px;letter-spacing:.08em;padding:10px 14px;border-radius:8px;cursor:pointer;
+    color:#fff;background:linear-gradient(90deg,var(--pembe),var(--mor));border:0;box-shadow:0 0 18px rgba(255,59,212,.5)}
+  .gizlilik{position:absolute;top:14px;left:14px;font-size:11.5px;font-weight:700;padding:5px 9px;border-radius:6px;color:#7dffb0;border:1px solid rgba(125,255,176,.45);background:rgba(125,255,176,.08)}
+  /* lisans adımları */
+  .adimlar{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;counter-reset:a}
+  .adim{position:relative;padding:18px 16px 16px;border-radius:12px;background:var(--cam);border:1px solid var(--cizgi)}
+  .adim::before{counter-increment:a;content:"0" counter(a);display:block;font-family:var(--baslik);font-size:24px;font-weight:900;color:var(--neon);text-shadow:0 0 12px var(--neon);margin-bottom:6px}
+  .adim b{display:block;font-family:var(--baslik);color:#fff;margin-bottom:4px}
+  .adim small{color:var(--soluk);font-size:13.5px;line-height:1.5}
+  .pencere h4{font-size:13.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--soluk);margin:6px 0 10px}
+  .pencere .liste{grid-template-columns:1fr 1fr}
+  .sorun{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+  .sorun div{padding:14px;border-radius:10px;font-size:14.5px;line-height:1.55}
+  .sorun .s{background:rgba(255,59,212,.07);border:1px solid rgba(255,59,212,.35)}
+  .sorun .c{background:rgba(0,229,255,.06);border:1px solid rgba(0,229,255,.35)}
+  .sorun b{display:block;font-family:var(--baslik);font-size:12px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:4px}
+  .sorun .s b{color:var(--pembe)}.sorun .c b{color:var(--neon)}
+  .uyari{font-size:13px;color:var(--soluk);margin:-4px 0 16px;padding:10px 12px;border-radius:8px;border:1px dashed rgba(255,255,255,.2)}
+
+  /* ürün logosu */
+  .urun-bas{display:flex;align-items:center;gap:14px;margin-bottom:4px}
+  .urun-logo{width:58px;height:58px;border-radius:14px;object-fit:contain;flex:0 0 58px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);padding:6px;
+    box-shadow:0 0 20px color-mix(in srgb,var(--r) 45%,transparent);animation:logoNabiz 3.2s ease-in-out infinite}
+  .urun-logo.dolu{padding:0;border:0}
+  @keyframes logoNabiz{50%{box-shadow:0 0 34px color-mix(in srgb,var(--r) 75%,transparent);transform:translateY(-2px)}}
+  .crm-yan .yl{width:34px;height:34px;margin:0 auto 6px;display:block}
+  /* Küçük Esnaf: gerçek ekran + çizilmiş satış ekranı */
+  .esnaf-v{min-height:430px}
+  .tel2{position:relative;width:206px;height:420px;border-radius:30px;padding:10px;background:#0b1020;border:2px solid rgba(61,139,255,.6);
+    box-shadow:0 0 34px rgba(61,139,255,.35),inset 0 0 0 2px rgba(255,255,255,.04)}
+  .tel2 .ekran{position:relative;width:100%;height:100%;border-radius:22px;overflow:hidden;background:#fff}
+  .tel2 .ekran img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+  .tel2 .s2{position:absolute;inset:0;background:#f3f6fb;color:#0b1b3a;font-family:var(--govde);transform:translateX(100%);animation:s2gir 10s ease-in-out infinite}
+  .s2 .bas{background:#004aad;color:#fff;font-weight:800;font-size:14px;padding:16px 12px 12px;text-align:center;letter-spacing:.04em}
+  .s2 .okut{position:relative;margin:10px;height:70px;border-radius:10px;background:#0b1020;overflow:hidden}
+  .s2 .okut::before{content:"";position:absolute;inset:14px 26px;background:repeating-linear-gradient(90deg,#e8f1ff 0 2px,transparent 2px 4px,#e8f1ff 4px 7px,transparent 7px 9px);opacity:.85}
+  .s2 .okut::after{content:"";position:absolute;left:10px;right:10px;height:2px;background:#ff2b4e;box-shadow:0 0 10px #ff2b4e;animation:tarama 1.6s ease-in-out infinite}
+  .s2 .kalem{display:flex;justify-content:space-between;margin:0 10px;padding:8px 6px;border-bottom:1px solid #dbe3ef;font-size:12px;opacity:0;animation:kalem 10s ease infinite}
+  .s2 .kalem:nth-of-type(2){animation-delay:.5s}.s2 .kalem:nth-of-type(3){animation-delay:1s}
+  .s2 .top{display:flex;justify-content:space-between;margin:10px 10px 0;font-weight:800;color:#004aad;font-size:14px}
+  .s2 .fisbtn{margin:12px 10px 0;padding:10px;border-radius:12px;background:#004aad;color:#fff;text-align:center;font-weight:800;font-size:13px}
+  .dokun{position:absolute;left:70%;top:22%;width:34px;height:34px;margin:-17px;border-radius:50%;background:rgba(255,255,255,.55);border:2px solid #fff;opacity:0;animation:dokun 10s ease infinite}
+  @keyframes s2gir{0%,30%{transform:translateX(100%)}36%,92%{transform:none}100%{transform:translateX(100%)}}
+  @keyframes dokun{0%,22%{opacity:0;transform:scale(.4)}26%{opacity:1;transform:scale(1)}32%,100%{opacity:0;transform:scale(1.6)}}
+  @keyframes kalem{0%,40%{opacity:0;transform:translateX(12px)}46%,92%{opacity:1;transform:none}100%{opacity:0}}
+  .esnaf-v .tel-kap{margin-right:150px}.esnaf-v .yazici{right:-160px;top:70px}.esnaf-v .fis{right:-150px;top:90px;animation:fis2 10s ease-in-out infinite}
+  @keyframes fis2{0%,62%{clip-path:inset(0 0 100% 0)}80%,94%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(0 0 100% 0)}}
+  /* Müziği Boya: gerçek ekranlar */
+  .boya-v{min-height:0;padding:18px}
+  .pencere-mock{width:100%;border-radius:12px;overflow:hidden;border:1px solid rgba(255,59,212,.5);box-shadow:0 0 30px rgba(255,59,212,.22);background:#f5efe6}
+  .pencere-mock .ust-cubuk{display:flex;gap:6px;padding:8px 10px;background:#1f2a3a}
+  .pencere-mock .ust-cubuk i{width:9px;height:9px;border-radius:50%;background:#ff5f57}.pencere-mock .ust-cubuk i:nth-child(2){background:#febc2e}.pencere-mock .ust-cubuk i:nth-child(3){background:#28c840}
+  .gorsel-kap{position:relative;aspect-ratio:1440/900;overflow:hidden}
+  .gorsel-kap img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+  .gorsel-kap img.g2{animation:capraz 12s ease-in-out infinite}
+  @keyframes capraz{0%,42%{opacity:0}50%,92%{opacity:1}100%{opacity:0}}
+  .okuma{position:absolute;top:0;height:100%;left:0;width:2px;background:#fff;box-shadow:0 0 10px #fff,0 0 18px var(--pembe);opacity:0;transition:left .25s linear;pointer-events:none}
+  .okuma-alan{position:absolute;left:6.6%;top:11%;width:34%;height:39%;pointer-events:none}
+  .caliyor .okuma{opacity:1}
+  .caliyor .gorsel-kap img.g2{animation:none;opacity:0}
+  .boya-v .alt-cubuk{display:flex;align-items:center;justify-content:space-between;margin-top:12px;gap:10px}
+  .boya-v .gizlilik{position:static;display:inline-block}
+  @media (max-width:560px){.esnaf-v .fis,.esnaf-v .yazici{display:none}.tel2{width:180px;height:368px}}
+  /* ürün sayfaları */
+  .rozet-durum{display:inline-flex;align-items:center;gap:7px;font-family:var(--baslik);font-size:11.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+    padding:5px 10px;border-radius:6px;margin-left:8px;vertical-align:middle;color:#ffc44d;border:1px solid rgba(255,196,77,.5);background:rgba(255,196,77,.08)}
+  .fiyat-satir{font-family:var(--baslik);font-weight:700;font-size:15px;color:#fff;margin:-6px 0 18px;letter-spacing:.02em}
+  .fiyat-satir b{color:var(--r);text-shadow:0 0 10px var(--r)}
+  .fiyat-satir small{display:block;font-family:var(--govde);font-weight:500;font-size:12.5px;color:var(--soluk);margin-top:2px}
+  .vitrin .pilot{position:absolute;top:14px;right:14px;font-family:var(--baslik);font-size:11px;font-weight:800;letter-spacing:.12em;padding:5px 9px;border-radius:6px;color:#ffc44d;border:1px solid rgba(255,196,77,.5);background:rgba(255,196,77,.08)}
+  .ozellikler{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .ozellikler .kart-ic{min-height:150px}
+  .ozellikler .kart-ic h3{font-size:17px;margin:10px 0 6px}
+  .ozellikler .kart-ic p{font-size:14px}
+  .ozellikler .no{font-family:var(--baslik);font-weight:900;font-size:13px;color:var(--r,var(--neon));letter-spacing:.1em}
+  .adimlar.uc{grid-template-columns:repeat(3,1fr)}
+  .paketler{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .paket{padding:22px;border-radius:14px;background:var(--cam);border:1px solid var(--cizgi);display:flex;flex-direction:column;gap:8px}
+  .paket b{font-family:var(--baslik);font-size:18px;color:#fff}
+  .paket .kisa{font-family:var(--baslik);font-size:13px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--r,var(--neon))}
+  .paket small{color:var(--soluk);font-size:14px;line-height:1.55;flex:1}
+  .paket .btn{align-self:flex-start;margin-top:6px}
+  .fk .fy{font-family:var(--baslik);font-size:28px;font-weight:800;color:#fff}.fk .fy i{font-size:13px;font-style:normal;color:var(--soluk)}
+  .fk ul{margin:0;padding-left:18px;color:var(--soluk);font-size:14px;line-height:1.6;flex:1}.fk .btn{align-self:stretch;justify-content:center;text-align:center}.fk.one{border-color:var(--r)}
+  .planlanan{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+  .planlanan span{font-size:13px;font-weight:600;padding:7px 12px;border-radius:999px;color:#c7b2ff;border:1px dashed rgba(139,92,255,.6);background:rgba(139,92,255,.08)}
+  .bilgi-kutu{padding:18px 20px;border-radius:12px;border:1px dashed rgba(255,255,255,.2);color:var(--soluk);font-size:14.5px;line-height:1.6}
+  .bant{margin-top:34px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding:26px 28px;border-radius:14px;
+    background:linear-gradient(110deg,rgba(47,107,255,.35),rgba(139,92,255,.3) 60%,rgba(255,59,212,.25));border:1px solid rgba(139,92,255,.55);box-shadow:0 0 40px rgba(139,92,255,.25)}
+  .bant h3{font-size:21px;color:#fff;margin-bottom:4px}.bant p{color:#d6defa}
+  .secici a small{display:block;font-family:var(--govde);font-weight:500;font-size:12px;color:var(--soluk);letter-spacing:0;margin-top:2px}
+  @media (max-width:900px){.ozellikler,.paketler{grid-template-columns:1fr 1fr}.adimlar.uc{grid-template-columns:1fr}}
+  @media (max-width:560px){.ozellikler,.paketler{grid-template-columns:1fr}}
+  @media (max-width:900px){.urun{grid-template-columns:1fr}.urun:nth-of-type(even) .vitrin{order:0}.adimlar{grid-template-columns:1fr 1fr}}
+  @media (max-width:560px){.adimlar,.sorun,.pencere .liste{grid-template-columns:1fr}.tel-kap{margin-right:0}.fis,.yazici{display:none}.vitrin{min-height:0;padding:16px}}
+  .vitrin{overflow:hidden}
+  @media (max-width:900px){.urun{grid-template-columns:minmax(0,1fr)}}
+  @media (max-width:900px){#paketler{grid-template-columns:1fr 1fr !important}}
+  @media (max-width:560px){#paketler{grid-template-columns:1fr !important}.esnaf-v .tel-kap{margin-right:0}.crm-ic{grid-template-columns:44px 1fr}}
+  @media (prefers-reduced-motion:reduce){.crm-satir{opacity:1}.fis{clip-path:none}}
+</style>
+<script>
+/* ====== ÜRÜN BİLGİLERİ (tüm ürün sayfalarında ortak) ======
+   baslangic: ürün sayfalarında görünen "…'den başlayan" fiyat. Tam fiyat yalnızca Mağaza'da. */
+var MAGAZA = "/category/all-products";
+/* Mağazadaki Küçük Esnaf ürün sayfaları: [0] yalnız aktivasyon kodu, [1] kod + Bluetooth yazıcı */
+var MAGAZA_URUN = ["/r-n-sayfas/kucuk-esnaf-aktivasyon-kodu", "/r-n-sayfas/kucuk-esnaf-yazicili-paket"];
+var PLAY = "https://play.google.com/store/apps/details?id=com.cekirdekdijital.kucukesnaf";
+var SAYFA = { crm:"/abby", esnaf:"/kucuk-esnaf", boya:"/muzigi-boya" };
+/* Müziği Boya: uygulama ve mağaza ürün sayfaları */
+/* ABBY: demo ve mağaza */
+var ABBY_DEMO = "https://abby-demo.cekirdekdijital.com";
+var ABBY_URUN = { baslangic:{ y:"/r-n-sayfas/abby-baslangic-yillik", a:"/r-n-sayfas/abby-baslangic-aylik" }, profesyonel:{ y:"/r-n-sayfas/abby-profesyonel-yillik", a:"/r-n-sayfas/abby-profesyonel-aylik" }, hizmet:["/r-n-sayfas/abby-kurulum", "/r-n-sayfas/abby-veri-aktarimi", "/r-n-sayfas/abby-egitim", "/r-n-sayfas/abby-form-baglama"] };
+var BOYA_UYG = "https://uygulama.cekirdekdijital.com";
+var BOYA_URUN = { egitmen:"/r-n-sayfas/muzigi-boya-egitmen-lisansi", kurum:"/r-n-sayfas/muzigi-boya-kurum-lisansi", etkinlik:"/r-n-sayfas/muzigi-boya-etkinlik-lisansi" };
+var URUNLER = {
+  crm: { deger:"ABBY CRM Solution · Yurt Dışı Eğitim Danışmanlığı CRM Modülü", renk:"var(--neon)", logo:"data:image/webp;base64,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",
+    tr:{ ad:"ABBY CRM Solution", kisa:"ABBY CRM", kitle:"Eğitim danışmanlığı firmaları için", durum:"",
+      slogan:"Başvurudan kesin kayda, tüm süreç tek ekranda.",
+      ozet:"Yurt dışı eğitim danışmanlıkları, dil okulları ve kurslar için Türkçe, KVKK'ya uygun aday ve başvuru yönetimi. Sitenizden gelen her başvuru panele düşer; veriniz kendi Google hesabınızda kalır.",
+      baslangic:"Yıllık 14.256 TL'den başlayan fiyatlarla", fiyatNot:"KDV dahil. Kurulum tek seferlik ve ayrıca ücretlendirilir.",
+      uc:["Hiçbir başvuru kaybolmaz: site formu panele doğrudan düşer","Aşamalar, evrak ve ödemeler aday kartında","Rakamlar ve raporlar anlık görünür"],
+      sorun:"Aday bilgileri farklı dosyalara dağılıyor, görüşme notlarını bulmak zaman alıyor, form başvuruları elle yeniden giriliyor.",
+      cozum:"Aday, başvuru aşamaları, evrak, ödemeler ve raporlar firmanıza özel tek bir panelde toplanır.",
+      ozellikler:[["Adaylar","Aday ve veli bilgileri, görüşme notları ve geçmiş tek kartta."],["Başvuru akışı","Hazır aşamalarla her adayın nerede olduğunu tek bakışta görün."],["Evrak","Aday başına Drive klasörü ve evrak listesi; eksikler görünür."],
+                  ["Ödemeler ve muhasebe","Ödeme ve taksit kaydı, muhasebe görünümü."],["Grup anlaşmaları","Okul ve kurumlarla anlaşmalı grup adaylarını ayrı takip edin."],["E-posta otomasyonu","Kendi adresinizden şablonlu e-postalar."],
+                  ["Raporlar","PDF, yazdırma ve Excel çıktısı; komisyon raporu."],["Yetkiler","4 rol, rol bazında izinler ve işlem kayıtları."]],
+      adimlar:["Ücretsiz demoyu deneyin veya demo görüşmesi isteyin","Paketinizi seçin; kurulum kendi Google hesabınızda yapılır","Ekibinize eğitim verilir, sitenizin formu panele bağlanır"],
+      teslim:"Her firmaya ayrı kurulur: veri, evrak ve e-postalar firmanın kendi Google hesabında durur. Kurulum ödeme onayından sonra 5 iş günü içinde tamamlanır.",
+      veri:"Firmanız veri sorumlusudur; Çekirdek Dijital yalnızca destek sırasında, izninizle ve kayıt altında erişir. Bu kurallar kurulum öncesinde lisans ve veri işleme sözleşmesiyle yazılı hâle getirilir." },
+    en:{ ad:"ABBY CRM Solution", kisa:"ABBY CRM", kitle:"For education consultancies", durum:"",
+      slogan:"From application to final enrolment, all on one screen.",
+      ozet:"Turkish-language, KVKK-compliant candidate and application management for study abroad consultancies, language schools and course providers. Every website application lands in the panel; your data stays in your own Google account.",
+      baslangic:"From TRY 14,256 per year", fiyatNot:"VAT included. Setup is a one-time fee charged separately.",
+      uc:["No application gets lost: website forms land straight in the panel","Stages, documents and payments on the candidate card","Figures and reports at a glance"],
+      sorun:"Candidate details are scattered across files, consultation notes are hard to find and form entries are typed in again by hand.",
+      cozum:"Candidates, application stages, documents, payments and reports come together in one panel set up for your firm.",
+      ozellikler:[["Candidates","Candidate and parent details, notes and history on one card."],["Application flow","Ready-made stages show where each candidate is at a glance."],["Documents","A Drive folder and checklist per candidate; gaps are visible."],
+                  ["Payments & accounting","Payments, instalments and an accounting view."],["Group agreements","Track group candidates from partner schools separately."],["Email automation","Template emails from your own address."],
+                  ["Reports","PDF, print and Excel output; commission report."],["Permissions","4 roles, role-based permissions and activity logs."]],
+      adimlar:["Try the free demo or request a demo call","Choose your plan; we set it up in your own Google account","We train your team and connect your website form"],
+      teslim:"Installed separately for each firm: data, documents and emails stay in the firm's own Google account. Setup is completed within 5 working days of payment.",
+      veri:"Your firm is the data controller; Çekirdek Dijital only accesses data during support, with your permission and on record. These rules are put in writing in the licence and data processing agreement before setup." } },
+  esnaf: { deger:"Küçük Esnaf", renk:"#3d8bff", logo:"data:image/webp;base64,UklGRoIEAABXRUJQVlA4IHYEAABQIgCdASq0ALQAPm02lkekIyKhKBMpGIANiWVu4W8g/bwvrn4q8Nn2z6IewH5H3rvmA/gH+m6l//H9P/qAN5p8lXVc/I/9j7bf7L+PVkB/js43/Zt7u4z/Qv75xgdrr+WOuw/xn3AfIlnmVB/1tExHwEFjAN9fz1xM8PSXKDo2tTJct5FYqTt3CiUC8EwPPZethegYz5ip78CQMGcm6LUgT/7wpVsblP1mtIUoH8Psqt5PeDgZdZ6Snr5Y3feZLsexV8cFfvWUPndk0vWU1/8pUyaXD0uo1l30RrT0J7DqAZn8L93aCUMFsxbXF8tzPZPE69uNr0ZmYfqbREJZMV39rEaakLDnza0VZjCaCLGAb8nLi9HwEFjAN9YAAP78+pf/+hJ8EnwSKn//5Sol3d0AbutPKz5yf0DzmhleG3/lMxD9IX5e/ex0283weagWqATdC1NYQM8HvgI61mTMatV0VQ0qt/yQ+ZpY3f0vmYmnnFF7H9ubBf7Tv/jjP/6E2/92d5H48ksL5Dx71SbkzDFr/ibK/8mM/39ng/5ZfDwCAmpayO15gH+WwCilUFYidG02Mn0Cltg80SUBjEueKS0nvm9fOBxv+E6PmD1fXdIO6+JT9yH6fM3aT+4ILsYuOjvTIrvM2wuflw/0C3D9WbP5mv9pmFUrHGbIMZ//H5S/0sQA9Zl8LtvEfBSvAsdJ79ifAF/zZcUncTeA+fFPglOwVyJOdIbe8j+ujzJzQvJlNjax4KHpJb9b+T2al4Xd1TH28pJ3ra61ZmPr6YehLheMbrDoyraNt1QZ0puyI96L7hFDXBwxGwXj+TdWpvJWxa6r2/dpfsmCWLMd2ELXEh4p9FDeH67iPgPh93BUveczxJ7nacOUHxv8l27tkHApIIEEr6sdkIBupL5KRM8HbhF+EgNeXnS4U54Tk7Q73HzrZcB+jflawr7yPd0W8fKxj50rQXb/BJv766x/f4re54Jq90rT459ek99dTSPiIq7oG62v8El/GBMIQpawGSmC/8q5KW0LOOHMWk2tuktpZ9gpWmMXKyNKQ0klbd80aIS+SkGLQDZkp2cHqGxP/W5wayUMKUgebygJpvAN0KXYbKEP0nvesoPo+o+l3X4RHNkEup3gobfDWz8Tz6TfNID5y2bLe5XOS5nFJIJImadnQAyhrSmFTlka5zonezeOxtuwAkjs+E6NIFUBjFv0k/SXA+MsYQJoDR+Px8+ke+n77/CiioV2fmgpajaPbZtrrkFMOqvGqQVdSnDR5FukWXteMphNGUoUA5LGfNudRwA7mz8hI0ap7NLTM6ECQAK9DfG0Xj9Q636740LvTn5fAmx6Dxb1o8c10X5wg/MOwFYD5Mjvmy87lZRejGscl3wZrg1Q96iVjpJkMDicDwVTqcf53dYnMfjMnMxnzky5ikLVj+28+QFRbGc2j5umqvgwRjhTewhYSDPInCWyngfdyfnU2rRqAti9fSlWpOypG+CLdK6W/Kb7aXScF6QnbO6BN1VkAAAAAAAAAA==",
+    tr:{ ad:"Küçük Esnaf", kisa:"Küçük Esnaf", kitle:"Küçük işletmeler için", durum:"",
+      slogan:"Barkodu okut, satışı yap, fişi bas.",
+      ozet:"1-3 kişilik işletmeler için internetsiz çalışan Android uygulaması: stok, satış, fiş ve günlük rapor. Tek seferlik aktivasyon, abonelik yok.",
+      baslangic:"4.000 TL'den başlayan fiyatlarla", fiyatNot:"KDV dahil, tek seferlik. Yazıcılı paket seçeneği Mağaza'da.",
+      uc:["Telefon kamerasıyla barkod okutarak ürün ekleme","Bluetooth termal yazıcıdan fiş ve rapor basma","Günlük satış ve ciro raporu, Excel yedekleme"],
+      sorun:"Küçük işletmeler pahalı yazar kasa sistemleri ile kâğıt defterler arasında kalıyor.",
+      cozum:"Telefonunuz barkod okuyucu, kasa ve rapor ekranına dönüşür. İnternet gerekmez.",
+      ozellikler:[["Barkodla ürün ekleme","Kamerayla okutun; ad, miktar ve fiyatı girin."],["Barkod üretme","Ekmek gibi barkodsuz ürünler için."],["Satış ve sepet","Toplam otomatik hesaplanır."],
+                  ["Bluetooth yazıcı","Uyumlu termal yazıcıdan fiş ve rapor."],["Günlük rapor","Tarih seçerek satış adedi ve ciro."],["Excel yedek","Verilerinizi yeni cihaza kolayca taşıyın."]],
+      paketler:[["Tek cihaz","Aktivasyon kodu","Tek Android cihazda süresiz kullanım. Yazıcı dahil değildir."],["Yazıcılı paket","Aktivasyon + Bluetooth yazıcı","Tek cihaz aktivasyonu ve uyumlu termal yazıcı. Yazıcı kargoyla gönderilir; model stoğa göre seçilir."]],
+      adimlar:["Uygulamayı Google Play'den indirin","Mağazadan aktivasyon kodunuzu satın alın","Kod WhatsApp veya e-postayla gelir; girin ve satışa başlayın"],
+      teslim:"Ödeme onayından sonra aktivasyon kodu hazırlanır ve WhatsApp veya e-postayla iletilir. Kod satın alınan cihaza özeldir.",
+      uyari:"Yazdırılan belge bilgi fişidir, mali değeri yoktur. Yazar kasa veya e-belge yerine geçmez." },
+    en:{ ad:"Küçük Esnaf", kisa:"Küçük Esnaf", kitle:"For small businesses", durum:"",
+      slogan:"Scan the barcode, make the sale, print the receipt.",
+      ozet:"An offline Android app for 1-3 person shops: stock, sales, receipts and daily reports. One-time activation, no subscription.",
+      baslangic:"From TRY 4,000", fiyatNot:"VAT included, one-time. Printer bundle available in the store.",
+      uc:["Add products by scanning barcodes with the camera","Print receipts and reports on a Bluetooth thermal printer","Daily sales and turnover report, Excel backup"],
+      sorun:"Small shops are stuck between expensive POS systems and paper notebooks.",
+      cozum:"Your phone becomes a barcode scanner, till and report screen. No internet needed.",
+      ozellikler:[["Barcode entry","Scan with the camera, add name, quantity and price."],["Barcode generator","For items without barcodes, like bread."],["Sales & cart","Totals are calculated automatically."],
+                  ["Bluetooth printer","Receipts and reports on a compatible thermal printer."],["Daily report","Sales count and turnover by date."],["Excel backup","Move your data to a new device easily."]],
+      paketler:[["Single device","Activation code","Lifetime use on one Android device. Printer not included."],["Printer bundle","Activation + Bluetooth printer","One-device activation plus a compatible thermal printer, shipped by cargo; model depends on stock."]],
+      adimlar:["Download the app from Google Play","Buy your activation code in our store","Receive the code by WhatsApp or email, enter it and start selling"],
+      teslim:"After payment is confirmed, your activation code is prepared and sent by WhatsApp or email. The code is tied to the purchasing device.",
+      uyari:"Printed slips are information slips with no fiscal value. They do not replace a cash register or e-documents." } },
+  boya: { deger:"Müziği Boya", renk:"var(--pembe)", logo:"data:image/webp;base64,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",
+    tr:{ ad:"Müziği Boya – Fırça & Piksel", kisa:"Müziği Boya", kitle:"Kreş, anaokulu, okul ve atölyeler için", durum:"",
+      slogan:"Her resmin içinde gizli bir şarkı var. Dinleyin!",
+      ozet:"Resmin renklerini melodiye, ritme ve kısa bir şarkıya dönüştürür. Sanat ve teknoloji atölyeleri için geliştirildi. Tarayıcıda açılır, kurulum gerekmez; resimler cihazınızdan dışarı çıkmaz.",
+      baslangic:"1.990 TL'den başlayan lisanslarla", fiyatNot:"Fiyatlara KDV dahildir. Satın almadan önce ücretsiz demoyu deneyebilirsiniz.",
+      uc:["Renk analizi; okuma yönü, dizi ve enstrüman seçimi","Beste modu: 6 resme kadar küçük bir orkestra","Kurum logosuyla WAV, video ve nota haritası"],
+      sorun:"Sanat ve müzik etkinliklerinde çocukların ilgisini çeken, güvenli ve üretken bir dijital araç bulmak zor.",
+      cozum:"Çocuklar resim yapar, resim şarkıya dönüşür. Resimler cihazınızda işlenir, hiçbir yere gönderilmez.",
+      ozellikler:[["Renk analizi","Renkler, oranları ve notaları."],["Okuma yönü","Soldan sağa, spiral, çapraz…"],["Diziler","Pentatonik, blues, hicaz ve daha fazlası."],
+                  ["Beste modu","6 resme kadar küçük bir orkestra."],["İndirme","WAV, video ve nota haritası."],["Kurum profili","Logonuz videoda ve nota haritasında."]],
+      fiyatlar:[{k:"egitmen",kisa:"Öğretmenler için",ad:"Eğitmen",fiyat:"3.490 TL",sure:"12 ay",madde:["1 cihaz","Tüm özellikler, filigransız","Videoda ve nota haritasında adınız"],dugme:"Satın al"},
+                {k:"kurum",kisa:"En çok tercih edilen",ad:"Kurum",fiyat:"11.990 TL",sure:"12 ay",madde:["5 cihaz, cihaz değiştirilebilir","Kurum adı ve logosu","Öncelikli destek"],dugme:"Satın al",one:true},
+                {k:"etkinlik",kisa:"Festival ve fuarlar",ad:"Etkinlik",fiyat:"1.990 TL",sure:"7 gün",madde:["3 cihaz","Etkinlik adı ve logosu","30 gün içinde Kurum'a geçişte 1.990 TL düşülür"],dugme:"Satın al"},
+                {k:"teklif",kisa:"Çok şubeli kurumlar",ad:"Kurum+",fiyat:"Teklif",sure:"12 ay",madde:["Sınırsız cihaz","Kurum adı ve logosu","Kuruma özel kurulum ve destek"],dugme:"Teklif iste"}],
+      fiyatAlt:"Fiyatlara KDV dahildir. Dijital içerikte anahtar teslim edildikten sonra cayma hakkı kullanılamaz (Mesafeli Sözleşmeler Yön. md. 15/1-ğ); önce ücretsiz demoyu deneyin.",
+      adimlar:["Size uygun lisansı seçip satın alın","Lisans anahtarınız e-postanıza gelir","uygulama.cekirdekdijital.com'u açın, anahtarı girin ve başlayın"],
+      teslim:"Anahtar ödeme onayında e-postanıza gelir, kargo yoktur. Chrome veya Edge'de açılır, kurulunca internetsiz de çalışır. Cihazlarınızı Hesabım > Lisanslarım'dan yönetirsiniz." },
+    en:{ ad:"Müziği Boya – Fırça & Piksel", kisa:"Müziği Boya", kitle:"For nurseries, kindergartens, schools & workshops", durum:"",
+      slogan:"Every picture hides a song. Listen to it!",
+      ozet:"Turns the colours of a picture into melody, rhythm and a short song. Built for art and technology workshops. Opens in the browser with no installation; images never leave your device.",
+      baslangic:"Licences from TRY 1,990", fiyatNot:"Prices include VAT. You can try the free demo before buying.",
+      uc:["Colour analysis, reading direction, scale and instrument choice","Compose mode: a small orchestra of up to 6 pictures","WAV, video and note map with your logo"],
+      sorun:"It is hard to find a safe, engaging and creative digital tool for art and music activities.",
+      cozum:"Children paint, the painting becomes a song. Images are processed on your device and never sent anywhere.",
+      ozellikler:[["Colour analysis","Colours, their share and notes."],["Reading direction","Left to right, spiral, diagonal…"],["Scales","Pentatonic, blues, hijaz and more."],
+                  ["Compose mode","A small orchestra of up to 6 pictures."],["Downloads","WAV, video and note map."],["Institution profile","Your logo on videos and note maps."]],
+      fiyatlar:[{k:"egitmen",kisa:"For teachers",ad:"Educator",fiyat:"TRY 3,490",sure:"12 months",madde:["1 device","All features, no watermark","Your name on videos and note maps"],dugme:"Buy now"},
+                {k:"kurum",kisa:"Most popular",ad:"Institution",fiyat:"TRY 11,990",sure:"12 months",madde:["5 devices, can be switched","Institution name and logo","Priority support"],dugme:"Buy now",one:true},
+                {k:"etkinlik",kisa:"Festivals & fairs",ad:"Event",fiyat:"TRY 1,990",sure:"7 days",madde:["3 devices","Event name and logo","TRY 1,990 off if you upgrade to Institution within 30 days"],dugme:"Buy now"},
+                {k:"teklif",kisa:"Multi-branch institutions",ad:"Institution+",fiyat:"Quote",sure:"12 months",madde:["Unlimited devices","Institution name and logo","Tailored setup and support"],dugme:"Request a quote"}],
+      fiyatAlt:"Prices include VAT. As digital content, the right of withdrawal ends once the key is delivered; try the free demo first.",
+      adimlar:["Choose and buy the licence that suits you","Your licence key arrives by email","Open uygulama.cekirdekdijital.com, enter the key and start"],
+      teslim:"Your key is emailed once payment is confirmed; nothing is shipped. Opens in Chrome or Edge and works offline once installed. Manage devices under My account > My licences." } }
+};
+var Y = { tr:{ kimler:"Kimler için", sorunB:"Sorun", cozumB:"Çözüm", ozellik:"Özellikler", nasil:"Nasıl çalışır?", lisans:"Lisans ve teslim", bilgi:"Bilgi al",
+               fiyat:"Detay ve fiyat bilgisi al", magaza:"Mağazadan satın al", play:"Google Play'de gör", urun:"Ürün", incele:"Ürünü incele", hizli:"Hızlı bakış",
+               teklif:"Teklif iste", demo:"Ücretsiz demoyu aç", paketlerB:"Lisansları gör", atolye:"Atölye sor", demoDene:"Canlı demoyu dene", demoGor:"Demo görüşmesi iste", planlanan:"Planlanan", firma:"Firma adı", aday:"Yaklaşık aday sayısı (yıllık)", cihaz:"Cihaz sayısı",
+               kurumTur:"Kurum türü" },
+          en:{ kimler:"Who it is for", sorunB:"Problem", cozumB:"Solution", ozellik:"Features", nasil:"How it works", lisans:"Licence & delivery", bilgi:"Request information",
+               fiyat:"Get details & pricing", magaza:"Buy in store", play:"View on Google Play", urun:"Product", incele:"Explore product", hizli:"Quick view",
+               teklif:"Request a quote", demo:"Open free demo", paketlerB:"See licences", atolye:"Ask about workshops", demoDene:"Try the live demo", demoGor:"Request a demo call", planlanan:"Planned", firma:"Company name", aday:"Approx. candidates per year", cihaz:"Number of devices",
+               kurumTur:"Institution type" } };
+
+/* Her ürünün formu kendi alanlarıyla açılır; talepler CRM'de Müşteriler'e "Görüşülüyor" olarak düşer. */
+function formAc(anahtar, kaynak, secim){
+  var d = CD.dil(), y = CD.t(Y), u = URUNLER[anahtar], s = { tur:"Ürün", katilimYok:true, alanAdi:y.urun };
+  if(anahtar === "boya"){
+    var konular = [["Müziği Boya · Soru", d === "en" ? "General question" : "Genel soru"],
+                   ["Müziği Boya · Kurum+ teklifi", d === "en" ? "Institution+ quote" : "Kurum+ teklifi (sınırsız cihaz)"],
+                   ["Müziği Boya · Atölye", d === "en" ? "Workshop" : "Atölye"]];
+    s.programlar = konular; s.secili = konular[secim || 0][0]; s.alanAdi = d === "en" ? "Request type" : "Talep türü";
+    s.ekAlanlar = [{ ad:"kurumTuru", etiket:{tr:"Kurum türü", en:"Institution type"}, tip:"select", yarim:true,
+                     secenekler:[["Kreş / anaokulu",{tr:"Kreş / anaokulu",en:"Nursery / kindergarten"}],["Okul",{tr:"Okul",en:"School"}],["Atölye / dernek",{tr:"Atölye / dernek",en:"Workshop / association"}],["Öğretmen (bireysel)",{tr:"Öğretmen (bireysel)",en:"Teacher (individual)"}],["Diğer",{tr:"Diğer",en:"Other"}]] },
+                   { ad:"cihaz", etiket:{tr:"Cihaz sayısı", en:"Number of devices"}, tip:"number", yarim:true }];
+    s.baslik = d === "en" ? "Müziği Boya request" : "Müziği Boya talebi";
+  } else {
+    s.programlar = Object.keys(URUNLER).map(function(k){ return [URUNLER[k].deger, URUNLER[k][d].ad]; }); s.secili = u.deger;
+    if(anahtar === "crm"){
+      var ab = [["ABBY · Demo görüşmesi", d === "en" ? "Demo call" : "Demo görüşmesi"],
+                ["ABBY · Kurumsal teklif", d === "en" ? "Enterprise quote" : "Kurumsal teklif"],
+                ["ABBY · Havale/EFT ile satın alma", d === "en" ? "Buy by bank transfer" : "Havale/EFT ile satın alma"],
+                ["ABBY · Soru", d === "en" ? "General question" : "Genel soru"]];
+      s.programlar = ab; s.secili = ab[secim || 0][0]; s.alanAdi = d === "en" ? "Request type" : "Talep türü";
+      s.kurumEtiketi = {tr:"Firma adı", en:"Company name"}; s.kurumZorunlu = true;
+      s.ekAlanlar = [{ ad:"ekip", etiket:{tr:"Ekip büyüklüğü", en:"Team size"}, tip:"select", yarim:true,
+                       secenekler:[["1 kişi",{tr:"1 kişi",en:"1 person"}],["2-3 kişi",{tr:"2-3 kişi",en:"2-3 people"}],["4-10 kişi",{tr:"4-10 kişi",en:"4-10 people"}],["10'dan fazla",{tr:"10'dan fazla",en:"More than 10"}]] },
+                     { ad:"sistem", etiket:{tr:"Şu an kullandığınız sistem", en:"Current system"}, tip:"select", yarim:true,
+                       secenekler:[["Excel / E-Tablo",{tr:"Excel / E-Tablo",en:"Excel / spreadsheet"}],["Başka bir CRM",{tr:"Başka bir CRM",en:"Another CRM"}],["Kâğıt / defter",{tr:"Kâğıt / defter",en:"Paper"}],["Henüz yok",{tr:"Henüz yok",en:"None yet"}]] }];
+      s.baslik = d === "en" ? "ABBY request" : "ABBY talebi"; s.etiket = "ABBY CRM";
+      s.aciklama = {tr:"Formu doldurun; demo, teklif veya havale/EFT bilgileri için size e-posta ya da telefonla dönelim.", en:"Fill in the form and we will get back to you by email or phone about the demo, quote or bank transfer details."};
+    }
+  }
+  FORM.ac(s, kaynak);
+}
+function urunDugmeleri(anahtar, kaynak, ust){
+  var y = CD.t(Y), bt = CD.el("div", "butonlar");
+  function ekle(el){ bt.appendChild(el); return el; }
+  if(anahtar === "esnaf"){
+    var a = ekle(CD.el("a", "btn btn-ana", y.magaza)); a.href = CD.yol(MAGAZA_URUN[0]); a.target = "_top";
+    var p = ekle(CD.el("a", "btn btn-cizgi", y.play)); p.href = PLAY; p.target = "_blank"; p.rel = "noopener";
+  } else if(anahtar === "boya"){
+    var pa = ekle(CD.el("a", "btn btn-ana", y.paketlerB)); pa.href = CD.yol(SAYFA.boya) + "#paketler"; pa.target = "_top";
+    if(document.getElementById("paketler")){ pa.removeAttribute("target"); pa.href = "#paketler"; pa.addEventListener("click", function(e){ e.preventDefault(); e.stopPropagation(); document.getElementById("paketler").scrollIntoView({behavior:"smooth"}); }); }
+    var dm = ekle(CD.el("a", "btn btn-cizgi", y.demo)); dm.href = BOYA_UYG; dm.target = "_blank"; dm.rel = "noopener";
+  } else if(anahtar === "crm"){
+    var ad2 = ekle(CD.el("a", "btn btn-ana", y.demoDene)); ad2.href = ABBY_DEMO; ad2.target = "_blank"; ad2.rel = "noopener";
+    ekle(CD.el("button", "btn btn-cizgi", y.demoGor)).addEventListener("click", function(){ formAc(anahtar, kaynak); });
+  } else {
+    ekle(CD.el("button", "btn btn-ana", y.bilgi)).addEventListener("click", function(){ formAc(anahtar, kaynak); });
+  }
+  ust.appendChild(bt); return bt;
+}
+/* Hızlı bakış penceresi */
+function detay(anahtar, kaynak, sayfaLinki){
+  var u = URUNLER[anahtar], m = u[CD.dil()], y = CD.t(Y);
+  CD.ac(function(k){
+    k.appendChild(CD.el("span", "etiket", m.kitle)); k.appendChild(CD.el("h2", null, m.ad));
+    var sc = CD.el("div", "sorun");
+    var s1 = CD.el("div", "s"); s1.appendChild(CD.el("b", null, y.sorunB)); s1.appendChild(document.createTextNode(m.sorun)); sc.appendChild(s1);
+    var s2 = CD.el("div", "c"); s2.appendChild(CD.el("b", null, y.cozumB)); s2.appendChild(document.createTextNode(m.cozum)); sc.appendChild(s2);
+    k.appendChild(sc);
+    k.appendChild(CD.el("h4", null, y.ozellik)); CD.liste(k, m.ozellikler);
+    if(m.planlanan){ k.appendChild(CD.el("h4", null, y.planlanan)); var pl = CD.el("div", "planlanan"); m.planlanan.forEach(function(x){ pl.appendChild(CD.el("span", null, x)); }); k.appendChild(pl); }
+    k.appendChild(CD.el("h4", null, y.lisans)); k.appendChild(CD.el("p", "aciklama", m.teslim));
+    if(m.uyari) k.appendChild(CD.el("div", "uyari", m.uyari));
+    var bt = urunDugmeleri(anahtar, kaynak, k);
+    if(sayfaLinki){ var a = CD.el("a", "btn btn-cizgi", y.incele); a.href = CD.yol(SAYFA[anahtar]); a.target = "_top"; bt.insertBefore(a, bt.firstChild.nextSibling); }
+  }, kaynak);
+}
+/* Ürün sayfası: özellik kartları, adımlar, paketler */
+function urunSayfasiCiz(anahtar){
+  var u = URUNLER[anahtar], m = u[CD.dil()], y = CD.t(Y);
+  document.querySelectorAll("[data-m]").forEach(function(e){ var v = m[e.getAttribute("data-m")]; e.textContent = v || ""; e.style.display = v ? "" : "none"; });
+  var uc = document.getElementById("uc"); if(uc){ uc.innerHTML = ""; m.uc.forEach(function(x){ uc.appendChild(CD.el("li", null, x)); }); }
+  var db = document.getElementById("dugmeler"); if(db){ db.innerHTML = ""; var b = urunDugmeleri(anahtar, db, db); while(b.firstChild) db.appendChild(b.firstChild); b.remove(); }
+  var oz = document.getElementById("ozellikler");
+  if(oz){ oz.innerHTML = ""; m.ozellikler.forEach(function(o, i){
+    var kart = CD.el("div", "kart"), ic = CD.el("div", "kart-ic"); kart.appendChild(ic); kart.style.cursor = "default";
+    ic.appendChild(CD.el("span", "no", "0" + (i + 1))); ic.appendChild(CD.el("h3", null, o[0])); ic.appendChild(CD.el("p", null, o[1])); oz.appendChild(kart); });
+    CD.kartEfekti(oz); }
+  var ad = document.getElementById("adimlar");
+  if(ad){ ad.innerHTML = ""; m.adimlar.forEach(function(x){ var a = CD.el("div", "adim"); a.appendChild(CD.el("small", null, x)); ad.appendChild(a); }); }
+  var pk = document.getElementById("paketler");
+  if(pk && m.fiyatlar){ pk.innerHTML = ""; m.fiyatlar.forEach(function(f){
+    var d = CD.el("div", "paket fk" + (f.one ? " one" : "")); d.appendChild(CD.el("span", "kisa", f.kisa)); d.appendChild(CD.el("b", null, f.ad));
+    var fy = CD.el("div", "fy", f.fiyat); fy.appendChild(CD.el("i", null, " / " + f.sure)); d.appendChild(fy);
+    var ul = CD.el("ul"); f.madde.forEach(function(x){ ul.appendChild(CD.el("li", null, x)); }); d.appendChild(ul);
+    if(f.k === "teklif"){ var b = CD.el("button", "btn btn-cizgi", f.dugme); b.addEventListener("click", function(){ formAc(anahtar, b, 1); }); d.appendChild(b); }
+    else { var a = CD.el("a", "btn " + (f.one ? "btn-ana" : "btn-cizgi"), f.dugme); a.href = CD.yol(BOYA_URUN[f.k]); a.target = "_top"; d.appendChild(a); }
+    pk.appendChild(d); });
+    var fa = document.getElementById("fiyatAlt"); if(fa) fa.textContent = m.fiyatAlt || ""; }
+  if(pk && m.paketler){ pk.innerHTML = ""; m.paketler.forEach(function(p, i){
+    var d = CD.el("div", "paket"); d.appendChild(CD.el("span", "kisa", p[0])); d.appendChild(CD.el("b", null, p[1])); d.appendChild(CD.el("small", null, p[2]));
+    if(anahtar === "esnaf"){ var a = CD.el("a", "btn " + (i ? "btn-ana" : "btn-cizgi"), y.magaza); a.href = CD.yol(MAGAZA_URUN[i] || MAGAZA); a.target = "_top"; d.appendChild(a); }
+    else { var b = CD.el("button", "btn btn-cizgi", y.teklif); b.addEventListener("click", function(){ formAc(anahtar, b, 1); }); d.appendChild(b); }
+    pk.appendChild(d); });
+    if(m.atolye){ var at = CD.el("div", "paket"); at.style.borderColor = "rgba(255,59,212,.5)"; at.appendChild(CD.el("span", "kisa", "90 dk")); at.appendChild(CD.el("b", null, m.atolye[0])); at.appendChild(CD.el("small", null, m.atolye[1]));
+      var ab = CD.el("button", "btn btn-ana", y.atolye); ab.addEventListener("click", function(){ formAc("boya", ab, 2); }); at.appendChild(ab); pk.appendChild(at); } }
+  var pl = document.getElementById("planlanan");
+  if(pl && m.planlanan){ pl.innerHTML = ""; m.planlanan.forEach(function(x){ pl.appendChild(CD.el("span", null, x)); }); }
+  CD.sesBagla(document);
+}
+/* ---- Müziği Boya: ekran görüntüsü üzerinde çalan demo ---- */
+function boyaDemo(){
+  var btn = document.getElementById("dinle"); if(!btn) return;
+  var v = btn.closest(".boya-v"), cizgi = v.querySelector(".okuma"), nt = v.querySelector(".notalar");
+  if(nt && !nt.children.length) for (var n = 0; n < 7; n++) nt.appendChild(document.createElement("i"));
+  var DIZI = [261.6, 293.7, 329.6, 392, 440, 523.3, 587.3, 659.3];
+  var MELODI = [2,4,5,4,2,1,0,2, 3,5,7,5,4,2,1,0];
+  var ctx = null, zaman = null;
+  function nota(f, t, sure){
+    var o = ctx.createOscillator(), g = ctx.createGain(); o.type = "triangle"; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.07, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + sure);
+    o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + sure + 0.05);
+  }
+  function dur(){ clearInterval(zaman); zaman = null; v.classList.remove("caliyor"); cizgi.style.left = "0%"; btn.textContent = CD.dil() === "en" ? "▶ LISTEN" : "▶ DİNLE"; }
+  btn.addEventListener("click", function(){
+    if(zaman){ dur(); return; }
+    var A = window.AudioContext || window.webkitAudioContext; if(!A) return;
+    ctx = ctx || new A(); if(ctx.state === "suspended") ctx.resume();
+    v.classList.add("caliyor"); btn.textContent = CD.dil() === "en" ? "■ STOP" : "■ DURDUR";
+    var adim = 0;
+    zaman = setInterval(function(){
+      var k = MELODI[adim % MELODI.length];
+      cizgi.style.left = ((adim % MELODI.length) / (MELODI.length - 1) * 100) + "%";
+      if(nt){ var bars = nt.children; for (var b = 0; b < bars.length; b++) bars[b].style.height = (b === k % 7 ? 30 : 4 + Math.random() * 10) + "px"; }
+      nota(DIZI[k], ctx.currentTime, 0.3); if(adim % 4 === 0) nota(DIZI[k] / 2, ctx.currentTime, 0.6);
+      adim++; if(adim >= MELODI.length * 2) dur();
+    }, 270);
+  });
+}
+</script>
+
+<style>
+  .ab-bant3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:8px 0 6px}
+  .ab-akis{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:6px 0 4px;position:relative}
+  .ab-akis span{font-family:var(--baslik);font-weight:700;font-size:14px;padding:11px 16px;border-radius:10px;color:#fff;border:1px solid var(--cizgi);background:var(--cam);animation:abP 5s infinite}
+  .ab-akis i{flex:0 0 26px;height:2px;background:linear-gradient(90deg,var(--neon),transparent);font-style:normal}
+  .ab-akis span:nth-of-type(2){animation-delay:1s}.ab-akis span:nth-of-type(3){animation-delay:2s}.ab-akis span:nth-of-type(4){animation-delay:3s}.ab-akis span:nth-of-type(5){animation-delay:4s}
+  @keyframes abP{0%,15%{border-color:var(--neon);box-shadow:0 0 16px rgba(0,229,255,.5)}25%,100%{border-color:var(--cizgi);box-shadow:none}}
+  .ab-mod{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .ab-kitle{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .ab-kitle div,.ab-guv div{padding:18px;border-radius:12px;background:var(--cam);border:1px solid var(--cizgi)}
+  .ab-kitle b,.ab-guv b{display:block;font-family:var(--baslik);color:#fff;font-size:16px;margin-bottom:6px}
+  .ab-kitle small,.ab-guv small{color:var(--soluk);font-size:14px;line-height:1.55}
+  .ab-gec{display:inline-flex;padding:4px;border-radius:999px;border:1px solid var(--cizgi);background:var(--cam);margin:4px 0 18px}
+  .ab-gec button{font:700 14px var(--baslik);padding:9px 18px;border-radius:999px;border:0;background:transparent;color:var(--soluk);cursor:pointer}
+  .ab-gec button.ac{background:var(--neon);color:#001018}
+  .ab-fiyat{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .ab-fiyat .alt2{font-size:13px;color:var(--soluk);min-height:18px}
+  .ab-fiyat .kucuk{font-size:13px;color:var(--neon);background:none;border:0;cursor:pointer;text-decoration:underline;padding:4px 0;align-self:center}
+  .ab-tablo{width:100%;border-collapse:collapse;margin-top:6px;font-size:15px}
+  .ab-tablo td{padding:12px 14px;border-bottom:1px solid var(--cizgi);color:var(--metin)}
+  .ab-tablo td:nth-child(2){text-align:right;font-family:var(--baslik);font-weight:700;color:#fff;white-space:nowrap}
+  .ab-tablo td.al{width:1%;text-align:right;padding-left:0}.ab-tablo td.al .btn{padding:8px 16px;font-size:14px;white-space:nowrap}
+  @media (max-width:560px){.ab-tablo tr{display:grid;grid-template-columns:1fr auto;border-bottom:1px solid var(--cizgi)}.ab-tablo td{border:0}.ab-tablo td.al{grid-column:1/-1;width:auto;text-align:left;padding:0 14px 12px}}
+  .ab-not{margin-top:14px;color:var(--soluk);font-size:13.5px;line-height:1.6}
+  .ab-odeme{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+  .ab-guv{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .ab-sss details{border-bottom:1px solid var(--cizgi);padding:14px 4px}
+  .ab-sss summary{cursor:pointer;font-family:var(--baslik);font-weight:700;color:#fff;font-size:16px;list-style:none}
+  .ab-sss summary::before{content:"+";color:var(--neon);display:inline-block;width:22px}
+  .ab-sss details[open] summary::before{content:"–"}
+  .ab-sss p{color:var(--soluk);line-height:1.65;margin:8px 0 0 22px;font-size:15px}
+  @media (max-width:900px){.ab-mod,.ab-kitle{grid-template-columns:1fr 1fr}.ab-fiyat,.ab-guv,.ab-bant3{grid-template-columns:1fr}.ab-odeme{grid-template-columns:1fr}}
+  @media (max-width:560px){.ab-mod,.ab-kitle{grid-template-columns:1fr}.ab-akis i{display:none}}
+</style>
+<script>
+var ABBY = {
+  tr:{ kitle:[["Yurt dışı eğitim danışmanlıkları","Başvuru, evrak, okul ve komisyon takibi; 2–15 kişilik ekipler için."],["Dil okulları ve kurslar","Ön kayıt, veli iletişimi ve taksit takibi."],["Özel okulların uluslararası programları","Anlaşmalı grup gönderimleri ve kurum sorumlusuna rapor."],["Bireysel danışmanlar","Basit, uygun fiyatlı, Türkçe bir CRM."]],
+    akis:["Site formu","Panel","Danışman","Kesin kayıt","Rapor"],
+    paket:[{k:"baslangic",kisa:"Bireysel danışman, küçük ofis",ad:"Başlangıç",y:"14.256 TL",yA:"Aylık 1.188 TL'ye denk gelir",a:"1.425,60 TL",madde:["3 kullanıcıya kadar","Tüm modüller","E-posta ve form desteği"]},
+           {k:"profesyonel",kisa:"2–15 kişilik firmalar",ad:"Profesyonel",y:"28.656 TL",yA:"Aylık 2.388 TL'ye denk gelir",a:"2.865,60 TL",madde:["10 kullanıcıya kadar","Tüm modüller","Acil durumlarda telefon desteği"],one:true},
+           {k:"teklif",kisa:"Çok şubeli kurumlar",ad:"Kurumsal",y:"Teklif",yA:"",a:"Teklif",madde:["Sınırsız kullanıcı","Şubeye göre yetkiler","Kuruma özel şablon ve eğitim"]}],
+    yil:"Yıllık", ay:"Aylık", yS:" / yıl", aS:" / ay", al:"Satın al", eft:"Havale/EFT ile almak istiyorum", tekl:"Teklif iste",
+    hizmet:[["Kurulum ve ilk ayarlar (firma başına, zorunlu)","9.000 TL"],["Mevcut verinin (Excel) aktarımı","4.200 TL'den"],["Ekip eğitimi (2 saat, çevrim içi)","3.000 TL"],["Site formlarının panele bağlanması","3.000 TL"]],
+    hizAl:"Hizmetleri satın al",
+    not:"Tüm fiyatlara KDV (%20) dahildir. Aylık ödeme, yıllık fiyatın %20 fazlasıyla sunulur. Fiyatlar her yıl Ocak ayında güncellenir. Fatura e-postayla gönderilir.",
+    odeme:[["Kartla ödeme","Mağazadan satın alın; iyzico güvencesiyle kredi kartı veya banka kartıyla ödeyin."],["Havale / EFT","Sipariş sırasında Havale/EFT'yi seçin ya da formu doldurun; fatura ve banka bilgileri e-postayla gönderilir, ödeme gelince kurulum başlar."]],
+    guv:[["Veriniz sizin hesabınızda","Aday kayıtları, evrak ve e-postalar firmanızın kendi Google hesabında durur."],["İzinli destek erişimi","Çekirdek Dijital verinize yalnızca destek sırasında, izninizle ve kayıt altında erişir."],["Şifreler korunur","Kullanıcı şifreleri geri çözülemeyecek biçimde saklanır."],
+         ["Rol bazlı yetki","4 rol ve rol bazında izinler; yapılan işlemler kayda geçer."],["Haftalık yedek","Veriler her hafta otomatik olarak yedeklenir."],["Formda KVKK onayı","Site formlarında aydınlatma onayı alınır ve aday kartına işlenir."]],
+    sss:[["Lisans süresi bitince ne olur?","Veriniz silinmez. Panel salt okunur moda geçer ve 90 gün boyunca tüm verinizi Excel ve Drive klasörü olarak dışa aktarabilirsiniz. Lisansı yenilediğinizde kaldığınız yerden devam edersiniz."],
+         ["Verim nerede duruyor?","Firmanızın kendi Google hesabında: Google E-Tablo, Drive ve Apps Script. Çekirdek Dijital'in sunucusunda aday verisi tutulmaz."],
+         ["Kaç kullanıcı ekleyebilirim?","Başlangıç 3, Profesyonel 10 kullanıcıya kadar; Kurumsal pakette sınır yoktur. Ekibiniz büyüdüğünde üst pakete geçebilirsiniz."],
+         ["Kurulum ne kadar sürer?","Ödeme ve gerekli bilgiler alındıktan sonra 5 iş günü içinde kurulum, ilk ayarlar ve canlıya geçiş tamamlanır."],
+         ["Google hesabı gerekli mi?","Evet. Ücretsiz Gmail hesabıyla çalışır, ancak Gmail günde yaklaşık 100 otomatik e-posta sınırı koyar. Yoğun kullanımda Google Workspace önerilir."],
+         ["Mevcut Excel kayıtlarım aktarılır mı?","Evet, veri aktarımı hizmetiyle mevcut aday listeniz panele taşınır. Fiyat kayıt sayısına ve dosyanın düzenine göre netleşir."],
+         ["Nasıl ödeme yapabilirim?","Kartla (iyzico) veya havale/EFT ile. Yıllık peşin ödeme önerilir; aylık ödemede fiyat %20 fazladır."],
+         ["Satın almadan deneyebilir miyim?","Evet. Canlı demo örnek verilerle tarayıcıda çalışır; gerçek veri içermez. İsterseniz ekibinizle birlikte demo görüşmesi de yapabiliriz."]],
+    lisans:"Lisans sözleşmesi" },
+  en:{ kitle:[["Study abroad consultancies","Applications, documents, schools and commissions for teams of 2–15."],["Language schools & courses","Pre-registration, parent contact and instalments."],["International programmes of private schools","Group placements with partner schools and reports."],["Independent consultants","A simple, affordable CRM in Turkish."]],
+    akis:["Website form","Panel","Consultant","Enrolment","Report"],
+    paket:[{k:"baslangic",kisa:"Independent consultant, small office",ad:"Starter",y:"TRY 14,256",yA:"Equals TRY 1,188 per month",a:"TRY 1,425.60",madde:["Up to 3 users","All modules","Email & form support"]},
+           {k:"profesyonel",kisa:"Firms of 2–15 people",ad:"Professional",y:"TRY 28,656",yA:"Equals TRY 2,388 per month",a:"TRY 2,865.60",madde:["Up to 10 users","All modules","Phone support for urgent issues"],one:true},
+           {k:"teklif",kisa:"Multi-branch institutions",ad:"Enterprise",y:"Quote",yA:"",a:"Quote",madde:["Unlimited users","Branch-based permissions","Tailored templates and training"]}],
+    yil:"Yearly", ay:"Monthly", yS:" / year", aS:" / month", al:"Buy now", eft:"I want to pay by bank transfer", tekl:"Request a quote",
+    hizmet:[["Setup and initial configuration (per firm, required)","TRY 9,000"],["Import of existing data (Excel)","from TRY 4,200"],["Team training (2 hours, online)","TRY 3,000"],["Connecting website forms to the panel","TRY 3,000"]],
+    hizAl:"Buy services",
+    not:"All prices include 20% VAT. Monthly payment costs 20% more than the yearly price. Prices are updated every January. Invoices are sent by email.",
+    odeme:[["Card payment","Buy in our store and pay by credit or debit card, secured by iyzico."],["Bank transfer","Choose bank transfer at checkout or fill in the form; we email the invoice and bank details, and setup starts once payment arrives."]],
+    guv:[["Your data, your account","Candidate records, documents and emails stay in your firm's own Google account."],["Permission-based support","Çekirdek Dijital only accesses your data during support, with your permission and on record."],["Protected passwords","User passwords are stored in a form that cannot be decrypted."],
+         ["Role-based access","4 roles with role-based permissions; actions are logged."],["Weekly backup","Data is backed up automatically every week."],["Consent in forms","Website forms collect privacy consent and record it on the candidate card."]],
+    sss:[["What happens when the licence ends?","Your data is not deleted. The panel becomes read-only and you can export all data as Excel and a Drive folder for 90 days. Renew and you continue where you left off."],
+         ["Where is my data stored?","In your firm's own Google account: Google Sheets, Drive and Apps Script. No candidate data is kept on Çekirdek Dijital's servers."],
+         ["How many users can I add?","Up to 3 on Starter and 10 on Professional; Enterprise has no limit. You can upgrade as your team grows."],
+         ["How long does setup take?","Setup, configuration and go-live are completed within 5 working days after payment and the required details."],
+         ["Do I need a Google account?","Yes. It works with a free Gmail account, but Gmail limits automatic emails to about 100 per day. Google Workspace is recommended for heavy use."],
+         ["Can my existing Excel records be imported?","Yes, our data import service moves your candidate list into the panel. The price depends on the number of records and the file's layout."],
+         ["How can I pay?","By card (iyzico) or bank transfer. Paying yearly is recommended; monthly payment costs 20% more."],
+         ["Can I try before buying?","Yes. The live demo runs in your browser with sample data only. We can also hold a demo call with your team."]],
+    lisans:"Licence agreement" } };
+var ABBY_LISANS = "/abby-lisans-sozlesmesi";
+</script>
+
+<main class="sar" style="--r:var(--neon)">
+  <h2 class="baslik2" style="margin-top:0"><span data-en="Plans and prices">Paketler ve fiyatlar</span><small data-en="Prices include VAT. Choose yearly or monthly payment.">Fiyatlara KDV dahildir. Yıllık veya aylık ödemeyi seçin.</small></h2>
+  <div class="ab-gec" id="gec"><button type="button" class="ac" data-d="y"></button><button type="button" data-d="a"></button></div>
+  <section class="ab-fiyat" id="paketler"></section>
+
+  <h2 class="baslik2"><span data-en="One-time services">Tek seferlik hizmetler</span></h2>
+  <table class="ab-tablo" id="hizmet"></table>
+  <p class="ab-not" id="not"></p>
+
+  <h2 class="baslik2"><span data-en="Payment options">Ödeme seçenekleri</span></h2>
+  <section class="ab-odeme ab-kitle" id="odeme"></section>
+</main>
+<script>
+var donem = "y";
+function ciz(){
+  var a = CD.t(ABBY), g = document.getElementById("gec").children;
+  g[0].textContent = a.yil; g[1].textContent = a.ay;
+  var pk = document.getElementById("paketler"); pk.innerHTML = "";
+  a.paket.forEach(function(p){
+    var d = CD.el("div", "paket fk" + (p.one ? " one" : "")); d.appendChild(CD.el("span", "kisa", p.kisa)); d.appendChild(CD.el("b", null, p.ad));
+    var teklif = p.k === "teklif", fy = CD.el("div", "fy", donem === "y" ? p.y : p.a);
+    if(!teklif) fy.appendChild(CD.el("i", null, donem === "y" ? a.yS : a.aS)); d.appendChild(fy);
+    d.appendChild(CD.el("div", "alt2", donem === "y" ? p.yA : ""));
+    var ul = CD.el("ul"); p.madde.forEach(function(x){ ul.appendChild(CD.el("li", null, x)); }); d.appendChild(ul);
+    if(teklif){ var b = CD.el("button", "btn btn-cizgi", a.tekl); b.addEventListener("click", function(){ formAc("crm", b, 1); }); d.appendChild(b); }
+    else {
+      var l = CD.el("a", "btn " + (p.one ? "btn-ana" : "btn-cizgi"), a.al); l.href = CD.yol(ABBY_URUN[p.k][donem]); l.target = "_top"; d.appendChild(l);
+      var e = CD.el("button", "kucuk", a.eft); e.addEventListener("click", function(){ formAc("crm", e, 2); }); d.appendChild(e);
+    }
+    pk.appendChild(d); });
+  var h = document.getElementById("hizmet"); h.innerHTML = "";
+  a.hizmet.forEach(function(x, i){ var tr = CD.el("tr"); tr.appendChild(CD.el("td", null, x[0])); tr.appendChild(CD.el("td", null, x[1]));
+    var td = CD.el("td", "al"); var hl = CD.el("a", "btn btn-cizgi", a.al); hl.href = CD.yol(ABBY_URUN.hizmet[i]); hl.target = "_top"; td.appendChild(hl); tr.appendChild(td); h.appendChild(tr); });
+  document.getElementById("not").textContent = a.not;
+  var od = document.getElementById("odeme"); od.innerHTML = "";
+  a.odeme.forEach(function(x){ var d = CD.el("div"); d.appendChild(CD.el("b", null, x[0])); d.appendChild(CD.el("small", null, x[1])); od.appendChild(d); });
+  CD.sesBagla(document);
+}
+Array.prototype.forEach.call(document.getElementById("gec").children, function(b){
+  b.addEventListener("click", function(){ donem = b.getAttribute("data-d");
+    Array.prototype.forEach.call(b.parentNode.children, function(x){ x.classList.toggle("ac", x === b); }); ciz(); });
+});
+ciz(); CD.baslat(); CD.dilDegisince(ciz);
+</script>
+
+</body>
+</html>
